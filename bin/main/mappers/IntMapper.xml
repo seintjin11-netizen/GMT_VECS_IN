@@ -1,0 +1,2190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vecs.mapper.IntMapper">
+
+	<update id="insertCertNoList" parameterType="java.util.List">
+	/* IntMapper.insertCertNoList */
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO TBEDEA005 ORG
+				USING DUAL ON (     ORG.CERT_NO 	= #{item.certNo}
+				                AND ORG.CERT_CODE 	= #{item.certCode}
+								AND EDYC_KND 		= #{item.edycKnd}
+				               )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET ISSU_SYS_CODE  = #{item.issuSysCode}
+				    ,ORG_CODE       = #{item.orgCode}
+				    ,ISSU_YN        = 'N'
+				    ,IS_SUCCESS     = 'N'
+				    ,USE_YN         = 'Y'
+				    ,REG_DT         = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				    ,REG_ID         = 'SYSTEM'
+				    ,MDFCN_DT       = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				    ,MDFCN_ID       = 'SYSTEM'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+				     CERT_NO
+				    ,CERT_CODE
+				    ,EDYC_KND
+				    ,ISSU_SYS_CODE
+				    ,ORG_CODE
+				    ,ISSU_YN
+				    ,IS_SUCCESS
+				    ,USE_YN
+				    ,REG_DT
+				    ,REG_ID
+				    ,MDFCN_DT
+				    ,MDFCN_ID
+					)
+					 VALUES
+					 (
+					 #{item.certNo}
+					,#{item.certCode}
+					,#{item.edycKnd}
+					,#{item.issuSysCode}
+					,#{item.orgCode}
+					,'N'
+					,'N'
+					,'Y'
+					,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+					,'SYSTEM'
+					,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+					,'SYSTEM'
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="insertCertNoExt" parameterType="com.vecs.domain.CertDTO">
+	/* IntMapper.insertCertNoExt */
+
+			MERGE
+			 INTO TBEDEA005@VECS_OUT ORG
+			USING DUAL ON (     ORG.CERT_NO 	= #{certNo}
+			                AND ORG.CERT_CODE 	= #{certCode}
+							AND EDYC_KND 		= #{edycKnd}
+			               )
+			WHEN MATCHED THEN
+		  UPDATE
+		     SET ISSU_SYS_CODE  = #{issuSysCode}
+			    ,ORG_CODE       = #{orgCode}
+			    ,APPLCNT_INNB 	= #{applcntInnb}
+			    ,ISSU_YN        = 'N'
+			    ,IS_SUCCESS     = 'N'
+			    ,USE_YN         = 'Y'
+			    ,REG_DT         = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+			    ,REG_ID         = 'SYSTEM'
+			    ,MDFCN_DT       = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+			    ,MDFCN_ID       = 'SYSTEM'
+			WHEN NOT MATCHED THEN
+		   INSERT(
+		    	 CERT_NO
+		    	,CERT_CODE
+		    	,EDYC_KND
+		    	,ISSU_SYS_CODE
+		    	,ORG_CODE
+		    	,APPLCNT_INNB
+		    	,ISSU_YN
+		    	,IS_SUCCESS
+		    	,USE_YN
+		    	,REG_DT
+		    	,REG_ID
+		    	,MDFCN_DT
+		    	,MDFCN_ID
+		     )
+		     VALUES
+		    (
+		    	 #{certNo}
+		    	,#{certCode}
+		    	,#{edycKnd}
+		    	,#{issuSysCode}
+		    	,#{orgCode}
+		    	,#{applcntInnb}
+		    	,'N'
+		    	,'N'
+		    	,'Y'
+		    	,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+		    	,'SYSTEM'
+		    	,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+		    	,'SYSTEM'
+    	     )
+
+	</update>
+
+	<update id="insertIntList" parameterType="java.util.List">
+	/* IntMapper.insertIntList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO TBEDEA006 ORG
+				USING DUAL ON (     ORG.CERT_NO 	= #{item.certNo}
+				                AND ORG.CERT_CODE 	= #{item.certCode}
+								AND EDYC_KND 		= #{item.edycKnd}
+				               )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SHIP_NO  	= #{item.shipNo}
+				    ,COM_ID     = #{item.comId}
+				    ,USE_YN     = 'Y'
+				    ,REG_DT     = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				    ,REG_ID     = 'SYSTEM'
+				    ,MDFCN_DT   = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				    ,MDFCN_ID   = 'SYSTEM'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+				     CERT_NO
+				    ,CERT_CODE
+				    ,EDYC_KND
+				    ,SHIP_NO
+				    ,COM_ID
+				    ,USE_YN
+				    ,REG_DT
+				    ,REG_ID
+				    ,MDFCN_DT
+				    ,MDFCN_ID
+					)
+					 VALUES
+					 (
+					 #{item.certNo}
+					,#{item.certCode}
+					,#{item.edycKnd}
+					,#{item.shipNo}
+					,#{item.comId}
+					,'Y'
+					,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+					,'SYSTEM'
+					,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+					,'SYSTEM'
+					 );
+
+
+			</foreach>
+		END;
+
+
+	</update>
+
+	<update id="insertExt" parameterType="com.vecs.domain.CertDTO">
+	/* IntMapper.insertExt */
+
+
+			MERGE
+			 INTO TBEDEA006@VECS_OUT ORG
+			USING DUAL ON (     ORG.CERT_NO 	= #{certNo}
+			                AND ORG.CERT_CODE 	= #{certCode}
+							AND EDYC_KND 		= #{edycKnd}
+			               )
+			WHEN MATCHED THEN
+		  UPDATE
+		     SET SHIP_NO	= #{shipNo}
+			    ,COM_ID     = #{comId}
+			    ,USE_YN     = 'Y'
+			    ,REG_DT     = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+			    ,REG_ID     = 'SYSTEM'
+			    ,MDFCN_DT   = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+			    ,MDFCN_ID   = 'SYSTEM'
+			WHEN NOT MATCHED THEN
+		   INSERT(
+				   CERT_NO
+				  ,CERT_CODE
+				  ,EDYC_KND
+				  ,SHIP_NO
+				  ,COM_ID
+				  ,USE_YN
+				  ,REG_DT
+				  ,REG_ID
+				  ,MDFCN_DT
+				  ,MDFCN_ID
+		     )
+		     VALUES
+		    (
+				   #{certNo}
+				  ,#{certCode}
+				  ,#{edycKnd}
+				  ,#{shipNo}
+				  ,#{comId}
+				  ,'Y'
+				  ,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				  ,'SYSTEM'
+				  ,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				  ,'SYSTEM'
+    	     )
+
+	</update>
+
+	<update id="mergeCertMasterList" parameterType="java.util.List">
+	/* IntMapper.mergeCertMasterList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_CERT_MASTER ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET CERT_NO            = #{item.certNo}
+					,CERT_TYPE          = #{item.certType}
+					,CERT_ORG           = #{item.certOrg}
+					,CERT_INSPORT       = #{item.certInsport}
+					,CERT_INSDATE       = TO_DATE(#{item.certInsdate},'YYYYMMDDHH24MISS')
+					,CERT_INSPECTOR     = #{item.certInspector}
+					,CERT_INSTYPE       = #{item.certInstype}
+					,CERT_ISSUDATE      = TO_DATE(#{item.certIssudate},'YYYYMMDDHH24MISS')
+					,CERT_MDCY          = #{item.certMdcy}
+					,CERT_SDCY          = #{item.certSdcy}
+					,CERT_MDCY_ETC      = #{item.certMdcyEtc}
+					,CERT_SDCY_ETC      = #{item.certSdcyEtc}
+					,CERT_SDATE         = TO_DATE(#{item.certSdate},'YYYYMMDDHH24MISS')
+					,CERT_EDATE         = TO_DATE(#{item.certEdate},'YYYYMMDDHH24MISS')
+					,CERT_REISSUE       = #{item.certReissue}
+					,REGISTER_ID        = #{item.registerId}
+					,REISSUE_GUBUN      = #{item.reissueGubun}
+					,MF_USER            = #{item.mfUser}
+					,MF_DATE            = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+					,CERT_MDCY_CODE     = #{item.certMdcyCode}
+					,CERT_SDCY_CODE     = #{item.certSdcyCode}
+					,CHARGE             = #{item.charge}
+					,CERT_OBSERVE_DETAIL= #{item.certObserveDetail}
+					,INSERT_DATE        = TO_DATE(#{item.insertDate},'YYYYMMDDHH24MISS')
+					,CERT_ISSUPORT      = #{item.certIssuport}
+					,CERT_INSSU_OFFICE  = #{item.certInssuOffice}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+					   CERT_CODE
+					  ,CERT_NO
+					  ,CERT_TYPE
+					  ,CERT_ORG
+					  ,CERT_INSPORT
+					  ,CERT_INSDATE
+					  ,CERT_INSPECTOR
+					  ,CERT_INSTYPE
+					  ,CERT_ISSUDATE
+					  ,CERT_MDCY
+					  ,CERT_SDCY
+					  ,CERT_MDCY_ETC
+					  ,CERT_SDCY_ETC
+					  ,CERT_SDATE
+					  ,CERT_EDATE
+					  ,CERT_REISSUE
+					  ,REGISTER_ID
+					  ,REISSUE_GUBUN
+					  ,MF_USER
+					  ,MF_DATE
+					  ,CERT_MDCY_CODE
+					  ,CERT_SDCY_CODE
+					  ,CHARGE
+					  ,CERT_OBSERVE_DETAIL
+					  ,INSERT_DATE
+					  ,CERT_ISSUPORT
+					  ,CERT_INSSU_OFFICE
+					 )
+					 VALUES
+					 (
+					   #{item.certCode}
+					  ,#{item.certNo}
+					  ,#{item.certType}
+					  ,#{item.certOrg}
+					  ,#{item.certInsport}
+					  ,TO_DATE(#{item.certInsdate},'YYYYMMDDHH24MISS')
+					  ,#{item.certInspector}
+					  ,#{item.certInstype}
+					  ,TO_DATE(#{item.certIssudate},'YYYYMMDDHH24MISS')
+					  ,#{item.certMdcy}
+					  ,#{item.certSdcy}
+					  ,#{item.certMdcyEtc}
+					  ,#{item.certSdcyEtc}
+					  ,TO_DATE(#{item.certSdate},'YYYYMMDDHH24MISS')
+					  ,TO_DATE(#{item.certEdate},'YYYYMMDDHH24MISS')
+					  ,#{item.certReissue}
+					  ,#{item.registerId}
+					  ,#{item.reissueGubun}
+					  ,#{item.mfUser}
+					  ,TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+					  ,#{item.certMdcyCode}
+					  ,#{item.certSdcyCode}
+					  ,#{item.charge}
+					  ,#{item.certObserveDetail}
+					  ,TO_DATE(#{item.insertDate},'YYYYMMDDHH24MISS')
+					  ,#{item.certIssuport}
+					  ,#{item.certInssuOffice}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeCertCompanyList" parameterType="java.util.List">
+	/* IntMapper.mergeCertCompanyList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+
+				MERGE
+				 INTO GMT_CERT_COMPANY ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET  COM_ID                = #{item.comId}
+                     ,ORG_CODE              = #{item.orgCode}
+                     ,COM_KIND              = #{item.comKind}
+                     ,IMO_NO                = #{item.imoNo}
+                     ,COM_KRNAME            = #{item.comKrname}
+                     ,COM_ENNAME            = #{item.comEnname}
+                     ,BUSINESS_NO           = #{item.businessNo}
+                     ,OWNER                 = #{item.owner}
+                     ,COM_TEL               = #{item.comTel}
+                     ,COM_FAX               = #{item.comFax}
+                     ,DP_NAME               = #{item.dpName}
+                     ,DP_PHONE              = #{item.dpPhone}
+                     ,DP_EMAIL              = #{item.dpEmail}
+                     ,ZIPCODE               = #{item.zipcode}
+                     ,ADDR_KR               = #{item.addrKr}
+                     ,ADDR_EN               = #{item.addrEn}
+                     ,COM_SHIP              = #{item.comShip}
+                     ,COM_CSO1              = #{item.comCso1}
+                     ,COM_CSO2              = #{item.comCso2}
+                     ,MF_USER               = #{item.mfUser}
+                     ,MF_DATE               = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+                     ,OWNER_REGISTRATION_NO = #{item.ownerRegistrationNo}
+                     ,COM_INSDATE           = TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+				WHEN NOT MATCHED THEN
+			   INSERT(
+				     CERT_CODE
+				    ,COM_ID
+				    ,ORG_CODE
+				    ,COM_KIND
+				    ,IMO_NO
+				    ,COM_KRNAME
+				    ,COM_ENNAME
+				    ,BUSINESS_NO
+				    ,OWNER
+				    ,COM_TEL
+				    ,COM_FAX
+				    ,DP_NAME
+				    ,DP_PHONE
+				    ,DP_EMAIL
+				    ,ZIPCODE
+				    ,ADDR_KR
+				    ,ADDR_EN
+				    ,COM_SHIP
+				    ,COM_CSO1
+				    ,COM_CSO2
+				    ,MF_USER
+				    ,MF_DATE
+				    ,OWNER_REGISTRATION_NO
+				    ,COM_INSDATE
+					 )
+					 VALUES
+					 (
+				      #{item.certCode}
+				    , #{item.comId}
+				    , #{item.orgCode}
+				    , #{item.comKind}
+				    , #{item.imoNo}
+				    , #{item.comKrname}
+				    , #{item.comEnname}
+				    , #{item.businessNo}
+				    , #{item.owner}
+				    , #{item.comTel}
+				    , #{item.comFax}
+				    , #{item.dpName}
+				    , #{item.dpPhone}
+				    , #{item.dpEmail}
+				    , #{item.zipcode}
+				    , #{item.addrKr}
+				    , #{item.addrEn}
+				    , #{item.comShip}
+				    , #{item.comCso1}
+				    , #{item.comCso2}
+				    , #{item.mfUser}
+				    , TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+				    , #{item.ownerRegistrationNo}
+				    , TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+					 );
+
+
+
+			</foreach>
+		END;
+
+
+	</update>
+
+	<update id="mergeCertDtlList" parameterType="java.util.List">
+	/* IntMapper.mergeCertDtlList */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_CERT_DTL ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET  CERT_SEQ                 = #{item.certSeq}
+		             ,CERT_CONTENT             = #{item.certContent}
+		             ,CERT_TXT                 = #{item.certTxt}
+		             ,CERT_UPDATE_USER         = #{item.certUpdateUser}
+		             ,CERT_UPDATE_DATE         = TO_DATE(#{item.certUpdateDate},'YYYYMMDDHH24MISS')
+				WHEN NOT MATCHED THEN
+			   INSERT(
+					  CERT_CODE
+					 ,CERT_SEQ
+					 ,CERT_CONTENT
+					 ,CERT_TXT
+					 ,CERT_UPDATE_USER
+					 ,CERT_UPDATE_DATE
+					 )
+					 VALUES
+					 (
+					    #{item.certCode}
+					   ,#{item.certContent}
+					   ,#{item.certTxt}
+					   ,#{item.certUpdateUser}
+					   ,TO_DATE(#{item.certUpdateDate},'YYYYMMDDHH24MISS')
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeCertShipList" parameterType="java.util.List">
+	/* IntMapper.mergeCertShipList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_CERT_SHIP ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SHIP_NO      = #{item.shipNo}
+		            ,SHIP_KRNAME  = #{item.shipKrname}
+		            ,SHIP_ENNAME  = #{item.shipEnname}
+		            ,OWNER_KR     = #{item.ownerKr}
+		            ,OWNER_EN     = #{item.ownerEn}
+		            ,CALLSIGN     = #{item.callsign}
+		            ,IMO_NO       = #{item.imoNo}
+		            ,COM_ID       = #{item.comId}
+		            ,COM_SAFE_ID  = #{item.comSafeId}
+		            ,SHIP_PORT    = #{item.shipPort}
+		            ,SHIP_WEIGHT  = #{item.shipWeight}
+		            ,ORG_CODE     = #{item.orgCode}
+		            ,SHIP_KIND    = #{item.shipKind}
+		            ,SHIP_TYPE    = #{item.shipType}
+		            ,MF_USER      = #{item.mfUser}
+		            ,MF_DATE      = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		            ,GTON         = #{item.gton}
+		            ,OLD_IMO_NO   = #{item.oldImoNo}
+		            ,B_SHIP_NO    = #{item.bShipNo}
+		            ,B_SHIP_NM    = #{item.bShipNm}
+		            ,B_SHIP_YN    = #{item.bShipYn}
+		            ,B_GTON       = #{item.bGton}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+ 		             CERT_CODE
+		            ,SHIP_NO
+		            ,SHIP_KRNAME
+		            ,SHIP_ENNAME
+		            ,OWNER_KR
+		            ,OWNER_EN
+		            ,CALLSIGN
+		            ,IMO_NO
+		            ,COM_ID
+		            ,COM_SAFE_ID
+		            ,SHIP_PORT
+		            ,SHIP_WEIGHT
+		            ,ORG_CODE
+		            ,SHIP_KIND
+		            ,SHIP_TYPE
+		            ,MF_USER
+		            ,MF_DATE
+		            ,GTON
+		            ,OLD_IMO_NO
+		            ,B_SHIP_NO
+		            ,B_SHIP_NM
+		            ,B_SHIP_YN
+		            ,B_GTON
+					 )
+					 VALUES
+					 (
+ 		             #{item.certCode}
+		            ,#{item.shipNo}
+		            ,#{item.shipKrname}
+		            ,#{item.shipEnname}
+		            ,#{item.ownerKr}
+		            ,#{item.ownerEn}
+		            ,#{item.callsign}
+		            ,#{item.imoNo}
+		            ,#{item.comId}
+		            ,#{item.comSafeId}
+		            ,#{item.shipPort}
+		            ,#{item.shipWeight}
+		            ,#{item.orgCode}
+		            ,#{item.shipKind}
+		            ,#{item.shipType}
+		            ,#{item.mfUser}
+		            ,TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		            ,#{item.gton}
+		            ,#{item.oldImoNo}
+		            ,#{item.bShipNo}
+		            ,#{item.bShipNm}
+		            ,#{item.bShipYn}
+		            ,#{item.bGton}
+					 );
+
+
+			</foreach>
+		END;
+
+
+	</update>
+
+	<update id="mergeOuterCertShipList" parameterType="java.util.List">
+	/* IntMapper.mergeOuterCertShipList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_CERT_SHIP ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SHIP_NO      = #{item.shipNo}
+		            ,SHIP_KRNAME  = #{item.shipKrname}
+		            ,SHIP_ENNAME  = #{item.shipEnname}
+		            ,OWNER_KR     = #{item.ownerKr}
+		            ,OWNER_EN     = #{item.ownerEn}
+		            ,CALLSIGN     = #{item.callsign}
+		            ,IMO_NO       = #{item.imoNo}
+		            ,COM_ID       = #{item.comId}
+		            ,COM_SAFE_ID  = #{item.comSafeId}
+		            ,SHIP_PORT    = #{item.shipPort}
+		            ,SHIP_WEIGHT  = #{item.shipWeight}
+		            ,ORG_CODE     = #{item.orgCode}
+		            ,SHIP_KIND    = #{item.shipKind}
+		            ,SHIP_TYPE    = #{item.shipType}
+		            ,MF_USER      = #{item.mfUser}
+		            ,MF_DATE      = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		            ,GTON         = #{item.gton}
+		            ,OLD_IMO_NO   = #{item.oldImoNo}
+		            ,B_SHIP_NO    = #{item.bShipNo}
+		            ,B_SHIP_NM    = #{item.bShipNm}
+		            ,B_SHIP_YN    = #{item.bShipYn}
+		            ,B_GTON       = #{item.bGton}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+ 		             CERT_CODE
+		            ,SHIP_NO
+		            ,SHIP_KRNAME
+		            ,SHIP_ENNAME
+		            ,OWNER_KR
+		            ,OWNER_EN
+		            ,CALLSIGN
+		            ,IMO_NO
+		            ,COM_ID
+		            ,COM_SAFE_ID
+		            ,SHIP_PORT
+		            ,SHIP_WEIGHT
+		            ,ORG_CODE
+		            ,SHIP_KIND
+		            ,SHIP_TYPE
+		            ,MF_USER
+		            ,MF_DATE
+		            ,GTON
+		            ,OLD_IMO_NO
+		            ,B_SHIP_NO
+		            ,B_SHIP_NM
+		            ,B_SHIP_YN
+		            ,B_GTON
+					 )
+					 VALUES
+					 (
+ 		             #{item.certCode}
+		            ,#{item.shipNo}
+		            ,#{item.shipKrname}
+		            ,#{item.shipEnname}
+		            ,#{item.ownerKr}
+		            ,#{item.ownerEn}
+		            ,#{item.callsign}
+		            ,#{item.imoNo}
+		            ,#{item.comId}
+		            ,#{item.comSafeId}
+		            ,#{item.shipPort}
+		            ,#{item.shipWeight}
+		            ,#{item.orgCode}
+		            ,#{item.shipKind}
+		            ,#{item.shipType}
+		            ,#{item.mfUser}
+		            ,TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		            ,#{item.gton}
+		            ,#{item.oldImoNo}
+		            ,#{item.bShipNo}
+		            ,#{item.bShipNm}
+		            ,#{item.bShipYn}
+		            ,#{item.bGton}
+					 );
+
+
+			</foreach>
+		END;
+
+
+	</update>
+
+	<update id="mergeCmpMasterList" parameterType="java.util.List">
+	/* IntMapper.mergeCmpMasterList */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_COMPANY_MASTER ORG
+				USING DUAL ON (ORG.COM_ID = #{item.comId})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET  COM_KIND                 = #{item.comKind}
+		             ,ORG_CODE                 = #{item.orgCode}
+		             ,IMO_NO                   = #{item.imoNo}
+		             ,COM_KRNAME               = #{item.comKrname}
+		             ,COM_ENNAME               = #{item.comEnname}
+		             ,BUSINESS_NO              = #{item.businessNo}
+		             ,OWNER                    = #{item.owner}
+		             ,COM_TEL                  = #{item.comTel}
+		             ,COM_FAX                  = #{item.comFax}
+		             ,DP_NAME                  = #{item.dpName}
+		             ,DP_PHONE                 = #{item.dpPhone}
+		             ,DP_EMAIL                 = #{item.dpEmail}
+		             ,ZIPCODE                  = #{item.zipcode}
+		             ,ADDR_KR                  = #{item.addrKr}
+		             ,ADDR_EN                  = #{item.addrEn}
+		             ,COM_SHIP                 = #{item.comShip}
+		             ,COM_CSO1                 = #{item.comCso1}
+		             ,COM_CSO2                 = #{item.comCso2}
+		             ,COM_GICOMS               = #{item.comGicoms}
+		             ,COM_SSAS                 = #{item.comSsas}
+		             ,SAFE_CERT_CODE           = #{item.safeCertCode}
+		             ,SAFE_REG_COND            = #{item.safeRegCond}
+		             ,SAFE_REG_DATE            = TO_DATE(#{item.safeRegDate},'YYYYMMDDHH24MISS')
+		             ,EX_FLAG                  = #{item.exFlag}
+		             ,EX_TYPE                  = #{item.exType}
+		             ,EX_DATE                  = TO_DATE(#{item.exDate},'YYYYMMDDHH24MISS')
+		             ,EX_ETC                   = #{item.exEtc}
+		             ,MF_USER                  = #{item.mfUser}
+		             ,MF_DATE                  = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		             ,OWNER_REGISTRATION_NO    = #{item.ownerRegistrationNo}
+		             ,SM_SEQ                   = #{item.smSeq}
+		             ,COM_INSDATE              = TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+		             ,COM_SECURITY             = #{item.comSecurity}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+					    COM_ID
+					   ,COM_KIND
+					   ,ORG_CODE
+					   ,IMO_NO
+					   ,COM_KRNAME
+					   ,COM_ENNAME
+					   ,BUSINESS_NO
+					   ,OWNER
+					   ,COM_TEL
+					   ,COM_FAX
+					   ,DP_NAME
+					   ,DP_PHONE
+					   ,DP_EMAIL
+					   ,ZIPCODE
+					   ,ADDR_KR
+					   ,ADDR_EN
+					   ,COM_SHIP
+					   ,COM_CSO1
+					   ,COM_CSO2
+					   ,COM_GICOMS
+					   ,COM_SSAS
+					   ,SAFE_CERT_CODE
+					   ,SAFE_REG_COND
+					   ,SAFE_REG_DATE
+					   ,EX_FLAG
+					   ,EX_TYPE
+					   ,EX_DATE
+					   ,EX_ETC
+					   ,MF_USER
+					   ,MF_DATE
+					   ,OWNER_REGISTRATION_NO
+					   ,SM_SEQ
+					   ,COM_INSDATE
+					   ,COM_SECURITY
+					 )
+					 VALUES
+					 (
+					    #{item.comId}
+					   ,#{item.comKind}
+					   ,#{item.orgCode}
+					   ,#{item.imoNo}
+					   ,#{item.comKrname}
+					   ,#{item.comEnname}
+					   ,#{item.businessNo}
+					   ,#{item.owner}
+					   ,#{item.comTel}
+					   ,#{item.comFax}
+					   ,#{item.dpName}
+					   ,#{item.dpPhone}
+					   ,#{item.dpEmail}
+					   ,#{item.zipcode}
+					   ,#{item.addrKr}
+					   ,#{item.addrEn}
+					   ,#{item.comShip}
+					   ,#{item.comCso1}
+					   ,#{item.comCso2}
+					   ,#{item.comGicoms}
+					   ,#{item.comSsas}
+					   ,#{item.safeCertCode}
+					   ,#{item.safeRegCond}
+					   ,TO_DATE(#{item.safeRegDate},'YYYYMMDDHH24MISS')
+					   ,#{item.exFlag}
+					   ,#{item.exType}
+					   ,TO_DATE(#{item.exDate},'YYYYMMDDHH24MISS')
+					   ,#{item.exEtc}
+					   ,#{item.mfUser}
+					   ,TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+					   ,#{item.ownerRegistrationNo}
+					   ,#{item.smSeq}
+					   ,TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+					   ,#{item.comSecurity}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeCmpOuterMasterList" parameterType="java.util.List">
+	/* IntMapper.mergeCmpOuterMasterList */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_OUTER_COMPANY_MASTER ORG
+				USING DUAL ON (ORG.COM_ID = #{item.comId})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET  COM_KIND                 = #{item.comKind}
+		             ,ORG_CODE                 = #{item.orgCode}
+		             ,IMO_NO                   = #{item.imoNo}
+		             ,COM_KRNAME               = #{item.comKrname}
+		             ,COM_ENNAME               = #{item.comEnname}
+		             ,BUSINESS_NO              = #{item.businessNo}
+		             ,OWNER                    = #{item.owner}
+		             ,COM_TEL                  = #{item.comTel}
+		             ,COM_FAX                  = #{item.comFax}
+		             ,DP_NAME                  = #{item.dpName}
+		             ,DP_PHONE                 = #{item.dpPhone}
+		             ,DP_EMAIL                 = #{item.dpEmail}
+		             ,ZIPCODE                  = #{item.zipcode}
+		             ,ADDR_KR                  = #{item.addrKr}
+		             ,ADDR_EN                  = #{item.addrEn}
+		             ,COM_SHIP                 = #{item.comShip}
+		             ,COM_CSO1                 = #{item.comCso1}
+		             ,COM_CSO2                 = #{item.comCso2}
+		             ,COM_GICOMS               = #{item.comGicoms}
+		             ,COM_SSAS                 = #{item.comSsas}
+		             ,SAFE_CERT_CODE           = #{item.safeCertCode}
+		             ,SAFE_REG_COND            = #{item.safeRegCond}
+		             ,SAFE_REG_DATE            = TO_DATE(#{item.safeRegDate},'YYYYMMDDHH24MISS')
+		             ,EX_FLAG                  = #{item.exFlag}
+		             ,EX_TYPE                  = #{item.exType}
+		             ,EX_DATE                  = TO_DATE(#{item.exDate},'YYYYMMDDHH24MISS')
+		             ,EX_ETC                   = #{item.exEtc}
+		             ,MF_USER                  = #{item.mfUser}
+		             ,MF_DATE                  = TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+		             ,OWNER_REGISTRATION_NO    = #{item.ownerRegistrationNo}
+		             ,SM_SEQ                   = #{item.smSeq}
+		             ,COM_INSDATE              = TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+		             ,COM_SECURITY             = #{item.comSecurity}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+					    COM_ID
+					   ,COM_KIND
+					   ,ORG_CODE
+					   ,IMO_NO
+					   ,COM_KRNAME
+					   ,COM_ENNAME
+					   ,BUSINESS_NO
+					   ,OWNER
+					   ,COM_TEL
+					   ,COM_FAX
+					   ,DP_NAME
+					   ,DP_PHONE
+					   ,DP_EMAIL
+					   ,ZIPCODE
+					   ,ADDR_KR
+					   ,ADDR_EN
+					   ,COM_SHIP
+					   ,COM_CSO1
+					   ,COM_CSO2
+					   ,COM_GICOMS
+					   ,COM_SSAS
+					   ,SAFE_CERT_CODE
+					   ,SAFE_REG_COND
+					   ,SAFE_REG_DATE
+					   ,EX_FLAG
+					   ,EX_TYPE
+					   ,EX_DATE
+					   ,EX_ETC
+					   ,MF_USER
+					   ,MF_DATE
+					   ,OWNER_REGISTRATION_NO
+					   ,SM_SEQ
+					   ,COM_INSDATE
+					   ,COM_SECURITY
+					 )
+					 VALUES
+					 (
+					    #{item.comId}
+					   ,#{item.comKind}
+					   ,#{item.orgCode}
+					   ,#{item.imoNo}
+					   ,#{item.comKrname}
+					   ,#{item.comEnname}
+					   ,#{item.businessNo}
+					   ,#{item.owner}
+					   ,#{item.comTel}
+					   ,#{item.comFax}
+					   ,#{item.dpName}
+					   ,#{item.dpPhone}
+					   ,#{item.dpEmail}
+					   ,#{item.zipcode}
+					   ,#{item.addrKr}
+					   ,#{item.addrEn}
+					   ,#{item.comShip}
+					   ,#{item.comCso1}
+					   ,#{item.comCso2}
+					   ,#{item.comGicoms}
+					   ,#{item.comSsas}
+					   ,#{item.safeCertCode}
+					   ,#{item.safeRegCond}
+					   ,TO_DATE(#{item.safeRegDate},'YYYYMMDDHH24MISS')
+					   ,#{item.exFlag}
+					   ,#{item.exType}
+					   ,TO_DATE(#{item.exDate},'YYYYMMDDHH24MISS')
+					   ,#{item.exEtc}
+					   ,#{item.mfUser}
+					   ,TO_DATE(#{item.mfDate},'YYYYMMDDHH24MISS')
+					   ,#{item.ownerRegistrationNo}
+					   ,#{item.smSeq}
+					   ,TO_DATE(#{item.comInsdate},'YYYYMMDDHH24MISS')
+					   ,#{item.comSecurity}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeCertInternationalList" parameterType="java.util.List">
+	/* IntMapper.mergeCertInternationalList */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_CERT_INTERNATIONAL ORG
+				USING DUAL ON (ORG.CERT_CODE = #{item.certCode})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET
+			        INT_PLACE					  = #{item.intPlace}
+				   ,INT_INSPORT                   = #{item.intInsport}
+				   ,INT_DATE                      = TO_DATE(#{item.intDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,ADD1_PLACE                    = #{item.add1Place}
+				   ,ADD1_INSPORT                  = #{item.add1Insport}
+				   ,ADD1_DATE                     = TO_DATE(#{item.add1Date},'YYYY-MM-DD HH24:MI:SS')
+				   ,ADD2_PLACE                    = #{item.add2Place}
+				   ,ADD2_INSPORT                  = #{item.add2Insport}
+				   ,ADD2_DATE                     = TO_DATE(#{item.add2Date},'YYYY-MM-DD HH24:MI:SS')
+				   ,ADD3_PLACE                    = #{item.add3Place}
+				   ,ADD3_INSPORT                  = #{item.add3Insport}
+				   ,ADD3_DATE                     = TO_DATE(#{item.add3Date},'YYYY-MM-DD HH24:MI:SS')
+				   ,ACC_PLACE                     = #{item.accPlace}
+				   ,ACC_INSPORT                   = #{item.accInsport}
+				   ,ACC_DATE                      = TO_DATE(#{item.accDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXT_FIVE_PLACE                = #{item.extFivePlace}
+				   ,EXT_FIVE_INSPORT              = #{item.extFiveInsport}
+				   ,EXT_FIVE_VALID_DATE           = TO_DATE(#{item.extFiveValidDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXT_FIVE_DATE                 = TO_DATE(#{item.extFiveDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,REN_PLACE                     = #{item.renPlace}
+				   ,REN_INSPORT                   = #{item.renInsport}
+				   ,REN_VALID_DATE                = TO_DATE(#{item.renValidDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,REN_DATE                      = TO_DATE(#{item.renDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXT_UNTIL_PLACE               = #{item.extUntilPlace}
+				   ,EXT_UNTIL_INSPORT             = #{item.extUntilInsport}
+				   ,EXT_UNTIL_VALID_DATE          = TO_DATE(#{item.extUntilValidDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXT_UNTIL_DATE                = TO_DATE(#{item.extUntilDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXP_PLACE                     = #{item.expPlace}
+				   ,EXP_INSPORT                   = #{item.expInsport}
+				   ,EXP_VALID_DATE                = TO_DATE(#{item.expValidDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,EXP_DATE                      = TO_DATE(#{item.expDate},'YYYY-MM-DD HH24:MI:SS')
+				   ,INT_INSSU_OFFICE              = #{item.intInssuOffice}
+				   ,ADD1_INSSU_OFFICE             = #{item.add1InssuOffice}
+				   ,ADD2_INSSU_OFFICE             = #{item.add2InssuOffice}
+				   ,ADD3_INSSU_OFFICE             = #{item.add3InssuOffice}
+				   ,ACC_INSSU_OFFICE              = #{item.accInssuOffice}
+				   ,EXT_FIVE_INSSU_OFFICE         = #{item.extFiveInssuOffice}
+				   ,REN_INSSU_OFFICE              = #{item.renInssuOffice}
+				   ,EXT_UNTIL_INSSU_OFFICE        = #{item.extUntilInssuOffice}
+				   ,EXP_INSSU_OFFICE              = #{item.expInssuOffice}
+				   ,INT_OVERSEAS_PORT             = #{item.intOverseasPort}
+				   ,ADD1_OVERSEAS_PORT            = #{item.add1OverseasPort}
+				   ,ADD2_OVERSEAS_PORT            = #{item.add2OverseasPort}
+				   ,ADD3_OVERSEAS_PORT            = #{item.add3OverseasPort}
+				   ,INT_INSPECTOR                 = #{item.intInspector}
+				   ,ADD1_INSPECTOR                = #{item.add1Inspector}
+				   ,ADD2_INSPECTOR                = #{item.add2Inspector}
+				   ,ADD3_INSPECTOR                = #{item.add3Inspector}
+				   ,ACC_INSPECTOR                 = #{item.accInspector}
+				   ,EXT_INSPECTOR                 = #{item.extInspector}
+				   ,REN_INSPECTOR                 = #{item.renInspector}
+				   ,EXTUNTIL_INSPECTOR            = #{item.extuntilInspector}
+				   ,EXP_INSPECTOR                 = #{item.expInspector}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+                    CERT_CODE
+		           ,INT_PLACE
+		           ,INT_INSPORT
+		           ,INT_DATE
+		           ,ADD1_PLACE
+		           ,ADD1_INSPORT
+		           ,ADD1_DATE
+		           ,ADD2_PLACE
+		           ,ADD2_INSPORT
+		           ,ADD2_DATE
+		           ,ADD3_PLACE
+		           ,ADD3_INSPORT
+		           ,ADD3_DATE
+		           ,ACC_PLACE
+		           ,ACC_INSPORT
+		           ,ACC_DATE
+		           ,EXT_FIVE_PLACE
+		           ,EXT_FIVE_INSPORT
+		           ,EXT_FIVE_VALID_DATE
+		           ,EXT_FIVE_DATE
+		           ,REN_PLACE
+		           ,REN_INSPORT
+		           ,REN_VALID_DATE
+		           ,REN_DATE
+		           ,EXT_UNTIL_PLACE
+		           ,EXT_UNTIL_INSPORT
+		           ,EXT_UNTIL_VALID_DATE
+		           ,EXT_UNTIL_DATE
+		           ,EXP_PLACE
+		           ,EXP_INSPORT
+		           ,EXP_VALID_DATE
+		           ,EXP_DATE
+		           ,INT_INSSU_OFFICE
+		           ,ADD1_INSSU_OFFICE
+		           ,ADD2_INSSU_OFFICE
+		           ,ADD3_INSSU_OFFICE
+		           ,ACC_INSSU_OFFICE
+		           ,EXT_FIVE_INSSU_OFFICE
+		           ,REN_INSSU_OFFICE
+		           ,EXT_UNTIL_INSSU_OFFICE
+		           ,EXP_INSSU_OFFICE
+				   ,INT_OVERSEAS_PORT
+				   ,ADD1_OVERSEAS_PORT
+				   ,ADD2_OVERSEAS_PORT
+				   ,ADD3_OVERSEAS_PORT
+				   ,INT_INSPECTOR
+				   ,ADD1_INSPECTOR
+				   ,ADD2_INSPECTOR
+				   ,ADD3_INSPECTOR
+				   ,ACC_INSPECTOR
+				   ,EXT_INSPECTOR
+				   ,REN_INSPECTOR
+				   ,EXTUNTIL_INSPECTOR
+				   ,EXP_INSPECTOR
+					 )
+					 VALUES
+					 (
+					 #{item.certCode}
+					,#{item.intPlace}
+					,#{item.intInsport}
+					,TO_DATE(#{item.intDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.add1Place}
+					,#{item.add1Insport}
+					,TO_DATE(#{item.add1Date},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.add2Place}
+					,#{item.add2Insport}
+					,TO_DATE(#{item.add2Date},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.add3Place}
+					,#{item.add3Insport}
+					,TO_DATE(#{item.add3Date},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.accPlace}
+					,#{item.accInsport}
+					,TO_DATE(#{item.accDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.extFivePlace}
+					,#{item.extFiveInsport}
+					,TO_DATE(#{item.extFiveValidDate},'YYYY-MM-DD HH24:MI:SS')
+					,TO_DATE(#{item.extFiveDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.renPlace}
+					,#{item.renInsport}
+					,TO_DATE(#{item.renValidDate},'YYYY-MM-DD HH24:MI:SS')
+					,TO_DATE(#{item.renDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.extUntilPlace}
+					,#{item.extUntilInsport}
+					,TO_DATE(#{item.extUntilValidDate},'YYYY-MM-DD HH24:MI:SS')
+					,TO_DATE(#{item.extUntilDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.expPlace}
+					,#{item.expInsport}
+					,TO_DATE(#{item.expValidDate},'YYYY-MM-DD HH24:MI:SS')
+					,TO_DATE(#{item.expDate},'YYYY-MM-DD HH24:MI:SS')
+					,#{item.intInssuOffice}
+					,#{item.add1InssuOffice}
+					,#{item.add2InssuOffice}
+					,#{item.add3InssuOffice}
+					,#{item.accInssuOffice}
+					,#{item.extFiveInssuOffice}
+					,#{item.renInssuOffice}
+					,#{item.extUntilInssuOffice}
+					,#{item.expInssuOffice}
+				    ,#{item.intOverseasPort}
+				    ,#{item.add1OverseasPort}
+				    ,#{item.add2OverseasPort}
+				    ,#{item.add3OverseasPort}
+				    ,#{item.intInspector}
+				    ,#{item.add1Inspector}
+				    ,#{item.add2Inspector}
+				    ,#{item.add3Inspector}
+				    ,#{item.accInspector}
+				    ,#{item.extInspector}
+				    ,#{item.renInspector}
+				    ,#{item.extuntilInspector}
+				    ,#{item.expInspector}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<select id="selectApplcntInnb" resultType="com.vecs.domain.CertDTO">
+	/* IntMapper.selectApplcntInnb */
+
+		SELECT APPLCNT_INNB
+		  FROM TBSMUM005
+		 WHERE APPLCNT_NM       = PKG_CRYPTO.ENCRYPT(#{dpName})
+		   AND APPLCNT_MB_PHN   = PKG_CRYPTO.ENCRYPT(#{dpPhone})
+		   AND APPLCNT_EMAIL    = PKG_CRYPTO.ENCRYPT(#{dpEmail})
+
+	</select>
+
+	<insert id="insertApplcntInnb" parameterType="com.vecs.domain.CertDTO" useGeneratedKeys="false">
+	/* IntMapper.insertApplcntInnb */
+
+		   INSERT
+		     INTO TBSMUM005
+				  (    APPLCNT_INNB
+				      ,APPLCNT_NM
+				      ,APPLCNT_MB_PHN
+				      ,APPLCNT_EMAIL
+				      ,REG_DT
+				      ,REG_ID
+				      ,MDFCN_DT
+				      ,MDFCN_ID
+				  )
+		   VALUES (
+                       APPLCNT_INNB_SEQ.NEXTVAL
+				      ,PKG_CRYPTO.ENCRYPT(#{dpName})
+				      ,PKG_CRYPTO.ENCRYPT(REPLACE(#{dpPhone},'-',''))
+				      ,PKG_CRYPTO.ENCRYPT(#{dpEmail})
+				      ,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				      ,'SYSTEM'
+				      ,TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+				      ,'SYSTEM'
+				  )
+
+		<selectKey keyProperty="applcntInnb" resultType="String" order="AFTER">
+			SELECT APPLCNT_INNB_SEQ.CURRVAL APPLCNT_INNB FROM DUAL
+		</selectKey>
+
+	</insert>
+
+	<update id="updateApplcntInnb" parameterType="com.vecs.domain.CertDTO">
+
+		 UPDATE TBEDEA005
+		    SET APPLCNT_INNB 	= #{applcntInnb}
+		  WHERE CERT_NO 		= #{certNo}
+		    AND CERT_CODE 		= #{certCode}
+		    AND EDYC_KND 		= #{edycKnd}
+
+	</update>
+
+	<select id="selectMmsDataList" resultType="com.vecs.domain.MmsContentsInfoDTO">
+	/* IntMapper.selectMmsDataList */
+
+		   SELECT MSG.USERDATA
+				 ,MSG.MSG_SEQ
+				 ,MSG.SUB_ID
+				 ,MSG.CUR_STATE
+				 ,TO_CHAR(MSG.SENT_DATE,'YYYYMMDDHH24MISS') SENT_DATE
+				 ,TO_CHAR(MSG.RSLT_DATE,'YYYYMMDDHH24MISS') RSLT_DATE
+				 ,TO_CHAR(MSG.REQ_DATE,'YYYYMMDDHH24MISS') REQ_DATE
+				 ,MSG.RSLT_CODE
+				 ,MSG.RSLT_CODE2
+				 ,MSG.RSLT_NET
+				 ,PKG_CRYPTO.DECRYPT@VECS_OUT(MSG.CALL_TO) CALL_TO
+				 ,MSG.CALL_FROM
+				 ,MSG.SMS_TXT
+				 ,MSG.MSG_TYPE
+				 ,MSG.CONT_SEQ
+				 ,MSG.SYS_ID
+				 ,MSG.MSG_STS
+				 ,MMS.FILE_CNT
+				 ,MMS.BUILD_YN
+				 ,MMS.MMS_BODY
+				 ,MMS.MMS_SUBJECT
+				 ,MMS.FILE_TYPE1
+				 ,MMS.FILE_TYPE2
+				 ,MMS.FILE_TYPE3
+				 ,MMS.FILE_TYPE4
+				 ,MMS.FILE_TYPE5
+				 ,MMS.FILE_NAME1
+				 ,MMS.FILE_NAME2
+				 ,MMS.FILE_NAME3
+				 ,MMS.FILE_NAME4
+				 ,MMS.FILE_NAME5
+				 ,MMS.SERVICE_DEP1
+				 ,MMS.SERVICE_DEP2
+				 ,MMS.SERVICE_DEP3
+				 ,MMS.SERVICE_DEP4
+				 ,MMS.SERVICE_DEP5
+				 ,MMS.MMS_STS
+			 FROM MSG_DATA@VECS_OUT MSG
+				 ,MMS_CONTENTS_INFO@VECS_OUT MMS
+		    WHERE MSG.CONT_SEQ=MMS.CONT_SEQ
+				AND MSG.MSG_STS ='N'
+				AND MMS.MMS_STS ='N'
+
+	</select>
+
+	<update id="updateMsgStsIdling" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+	/* IntMapper.updateMsgStsIdling */
+
+		 UPDATE MSG_DATA@VECS_OUT
+		    SET MSG_STS 	= 'I'
+		  WHERE MSG_SEQ     = #{msgSeq}
+		    AND MSG_STS 	= 'N'
+	</update>
+
+	<update id="updateMmsStsIdling" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+	/* IntMapper.updateMmsStsIdling */
+
+		 UPDATE MMS_CONTENTS_INFO@VECS_OUT
+		    SET MMS_STS 	='I'
+		  WHERE CONT_SEQ    = #{contSeq}
+		    AND MMS_STS 	= 'N'
+	</update>
+
+	<update id="updateMsgIfFinish" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+	/* IntMapper.updateMsgIfFinish */
+
+		 UPDATE MSG_DATA@VECS_OUT
+		    SET MSG_STS 	= 'Y'
+		  WHERE MSG_SEQ     = #{msgSeq}
+		    AND MSG_STS 	= 'I'
+	</update>
+
+	<update id="updateMmsIfFinish" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+	/* IntMapper.updateMmsIfFinish */
+		 UPDATE MMS_CONTENTS_INFO@VECS_OUT
+		    SET MMS_STS 	= 'Y'
+		  WHERE CONT_SEQ    = (SELECT CONT_SEQ FROM MSG_DATA@VECS_OUT WHERE MSG_SEQ = #{msgSeq})
+		    AND MMS_STS 	= 'I'
+	</update>
+
+
+	<update id="mergeGmtCompanyMaster" parameterType="java.util.List">
+	/* IntMapper.mergeGmtCompanyMaster */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_OUTER_COMPANY_MASTER ORG
+				USING ( SELECT
+				               #{item.comId}                COM_ID
+						      ,#{item.comKind}              COM_KIND
+						      ,#{item.orgCode}              ORG_CODE
+						      ,#{item.imoNo}                IMO_NO
+						      ,#{item.comKrname}            COM_KRNAME
+						      ,#{item.comEnname}            COM_ENNAME
+						      ,#{item.businessNo}           BUSINESS_NO
+						      ,#{item.owner}                OWNER
+						      ,#{item.comTel}               COM_TEL
+						      ,#{item.comFax}               COM_FAX
+						      ,#{item.dpName}               DP_NAME
+						      ,#{item.dpPhone}              DP_PHONE
+						      ,#{item.dpEmail}              DP_EMAIL
+						      ,#{item.zipcode}              ZIPCODE
+						      ,#{item.addrKr}               ADDR_KR
+						      ,#{item.addrEn}               ADDR_EN
+						      ,#{item.comShip}              COM_SHIP
+						      ,#{item.comCso1}              COM_CSO1
+						      ,#{item.comCso2}              COM_CSO2
+						      ,#{item.comGicoms}            COM_GICOMS
+						      ,#{item.comSsas}              COM_SSAS
+						      ,#{item.safeCertCode}         SAFE_CERT_CODE
+						      ,#{item.safeRegCond}          SAFE_REG_COND
+						      ,TO_DATE(#{item.safeRegDate}, 'YYYY-MM-DD hh24:mi:ss')          SAFE_REG_DATE
+						      ,#{item.exFlag}               EX_FLAG
+						      ,#{item.exType}               EX_TYPE
+						      ,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')               EX_DATE
+						      ,#{item.exEtc}                EX_ETC
+						      ,#{item.mfUser}               MF_USER
+						      ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')               MF_DATE
+						      ,#{item.ownerRegistrationNo}  OWNER_REGISTRATION_NO
+						      ,#{item.smSeq}                SM_SEQ
+						      ,TO_DATE(#{item.comInsdate}, 'YYYY-MM-DD hh24:mi:ss')           COM_INSDATE
+						      ,#{item.comSecurity}          COM_SECURITY
+						      ,#{item.chargeSeq}            CHARGE_SEQ
+						  FROM DUAL
+				       ) CMP
+				   ON (ORG.COM_ID = #{item.comId})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET COM_KIND                   =  #{item.comKind}
+ 			        ,ORG_CODE                   =  #{item.orgCode}
+			        ,IMO_NO                    	=  #{item.imoNo}
+			        ,COM_KRNAME                 =  #{item.comKrname}
+			        ,COM_ENNAME                 =  #{item.comEnname}
+			        ,BUSINESS_NO                =  #{item.businessNo}
+			        ,OWNER                    	=  #{item.owner}
+			        ,COM_TEL                    =  #{item.comTel}
+			        ,COM_FAX                    =  #{item.comFax}
+			        ,DP_NAME                    =  #{item.dpName}
+			        ,DP_PHONE                   =  #{item.dpPhone}
+			        ,DP_EMAIL                   =  #{item.dpEmail}
+			        ,ZIPCODE                    =  #{item.zipcode}
+			        ,ADDR_KR                    =  #{item.addrKr}
+			        ,ADDR_EN                    =  #{item.addrEn}
+			        ,COM_SHIP                   =  #{item.comShip}
+			        ,COM_CSO1                   =  #{item.comCso1}
+			        ,COM_CSO2                   =  #{item.comCso2}
+			        ,COM_GICOMS                 =  #{item.comGicoms}
+			        ,COM_SSAS                   =  #{item.comSsas}
+			        ,SAFE_CERT_CODE             =  #{item.safeCertCode}
+			        ,SAFE_REG_COND              =  #{item.safeRegCond}
+			        ,SAFE_REG_DATE              =  TO_DATE(#{item.safeRegDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_FLAG                    =  #{item.exFlag}
+			        ,EX_TYPE                    =  #{item.exType}
+			        ,EX_DATE                    =  TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_ETC                    	=  #{item.exEtc}
+			        ,MF_USER                    =  #{item.mfUser}
+			        ,MF_DATE                    =  TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,OWNER_REGISTRATION_NO      =  #{item.ownerRegistrationNo}
+			        ,SM_SEQ                    	=  #{item.smSeq}
+			        ,COM_INSDATE                =  TO_DATE(#{item.comInsdate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,COM_SECURITY               =  #{item.comSecurity}
+                    ,CHARGE_SEQ                 =  #{item.chargeSeq}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 COM_ID
+						,COM_KIND
+						,ORG_CODE
+						,IMO_NO
+						,COM_KRNAME
+						,COM_ENNAME
+						,BUSINESS_NO
+						,OWNER
+						,COM_TEL
+						,COM_FAX
+						,DP_NAME
+						,DP_PHONE
+						,DP_EMAIL
+						,ZIPCODE
+						,ADDR_KR
+						,ADDR_EN
+						,COM_SHIP
+						,COM_CSO1
+						,COM_CSO2
+						,COM_GICOMS
+						,COM_SSAS
+						,SAFE_CERT_CODE
+						,SAFE_REG_COND
+						,SAFE_REG_DATE
+						,EX_FLAG
+						,EX_TYPE
+						,EX_DATE
+						,EX_ETC
+						,MF_USER
+						,MF_DATE
+						,OWNER_REGISTRATION_NO
+						,SM_SEQ
+						,COM_INSDATE
+						,COM_SECURITY
+						,CHARGE_SEQ
+					 )
+					 VALUES
+					 (
+						 #{item.comId}
+						,#{item.comKind}
+						,#{item.orgCode}
+						,#{item.imoNo}
+						,#{item.comKrname}
+						,#{item.comEnname}
+						,#{item.businessNo}
+						,#{item.owner}
+						,#{item.comTel}
+						,#{item.comFax}
+						,#{item.dpName}
+						,#{item.dpPhone}
+						,#{item.dpEmail}
+						,#{item.zipcode}
+						,#{item.addrKr}
+						,#{item.addrEn}
+						,#{item.comShip}
+						,#{item.comCso1}
+						,#{item.comCso2}
+						,#{item.comGicoms}
+						,#{item.comSsas}
+						,#{item.safeCertCode}
+						,#{item.safeRegCond}
+						,TO_DATE(#{item.safeRegDate}, 'YYYY-MM-DD hh24:mi:ss')
+						,#{item.exFlag}
+						,#{item.exType}
+						,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+						,#{item.exEtc}
+						,#{item.mfUser}
+						,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+						,#{item.ownerRegistrationNo}
+						,#{item.smSeq}
+						,TO_DATE(#{item.comInsdate}, 'YYYY-MM-DD hh24:mi:ss')
+						,#{item.comSecurity}
+						,#{item.chargeSeq}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeGmtShipMaster" parameterType="java.util.List">
+	/* IntMapper.mergeGmtShipMaster */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_SHIP_MASTER ORG
+				USING ( SELECT
+				               #{item.shipNo}       SHIP_NO
+				              ,#{item.shipKrname}   SHIP_KRNAME
+				              ,#{item.shipEnname}   SHIP_ENNAME
+				              ,#{item.ownerKr}      OWNER_KR
+				              ,#{item.ownerEn}      OWNER_EN
+				              ,#{item.callsign}     CALLSIGN
+				              ,#{item.imoNo}        IMO_NO
+				              ,#{item.comId}        COM_ID
+				              ,#{item.comSafeId}    COM_SAFE_ID
+				              ,#{item.shipPort}     SHIP_PORT
+				              ,#{item.shipWeight}   SHIP_WEIGHT
+				              ,#{item.orgCode}      ORG_CODE
+				              ,#{item.shipKind}     SHIP_KIND
+				              ,#{item.shipType}     SHIP_TYPE
+				              ,#{item.gicomsSeq}    GICOMS_SEQ
+				              ,#{item.ssasSeq}      SSAS_SEQ
+				              ,#{item.exFlag}       EX_FLAG
+				              ,#{item.exType}       EX_TYPE
+				              ,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss') EX_DATE
+				              ,#{item.exEtc}        EX_ETC
+				              ,#{item.exFlagIsps}   EX_FLAG_ISPS
+				              ,#{item.exTypeIsps}   EX_TYPE_ISPS
+				              ,TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')   EX_DATE_ISPS
+				              ,#{item.exEtcIsps}    EX_ETC_ISPS
+				              ,#{item.mfUser}       MF_USER
+				              ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')       MF_DATE
+				              ,#{item.permitOrg}    PERMIT_ORG
+				              ,#{item.permitMan}    PERMIT_MAN
+				              ,TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')   PERMIT_DATE
+				              ,#{item.ssasFlag}     SSAS_FLAG
+				              ,TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')    SSAS_DATE
+				              ,#{item.gton}         GTON
+				              ,#{item.oldImoNo}     OLD_IMO_NO
+				              ,#{item.bShipNo}      B_SHIP_NO
+				              ,#{item.bShipNm}      B_SHIP_NM
+				              ,#{item.bShipYn}      B_SHIP_YN
+				              ,#{item.companyName}  COMPANY_NAME
+				              ,#{item.bGton}        B_GTON
+				              ,#{item.sailingArea}  SAILING_AREA
+				              ,#{item.dpId}         DP_ID
+				              ,#{item.smId}         SM_ID
+				              ,#{item.shipOwner}    SHIP_OWNER
+				              ,#{item.sailingGubn}  SAILING_GUBN
+				              ,#{item.chargeSeq}    CHARGE_SEQ
+						  FROM DUAL
+				       ) CMP
+				   ON (ORG.SHIP_NO = #{item.shipNo})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SHIP_KRNAME   =  #{item.shipKrname}
+			        ,SHIP_ENNAME   =  #{item.shipEnname}
+			        ,OWNER_KR      =  #{item.ownerKr}
+			        ,OWNER_EN      =  #{item.ownerEn}
+			        ,CALLSIGN      =  #{item.callsign}
+			        ,IMO_NO        =  #{item.imoNo}
+			        ,COM_ID        =  #{item.comId}
+			        ,COM_SAFE_ID   =  #{item.comSafeId}
+			        ,SHIP_PORT     =  #{item.shipPort}
+			        ,SHIP_WEIGHT   =  #{item.shipWeight}
+			        ,ORG_CODE      =  #{item.orgCode}
+			        ,SHIP_KIND     =  #{item.shipKind}
+			        ,SHIP_TYPE     =  #{item.shipType}
+			        ,GICOMS_SEQ    =  #{item.gicomsSeq}
+			        ,SSAS_SEQ      =  #{item.ssasSeq}
+			        ,EX_FLAG       =  #{item.exFlag}
+			        ,EX_TYPE       =  #{item.exType}
+			        ,EX_DATE       =  TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_ETC        =  #{item.exEtc}
+			        ,EX_FLAG_ISPS  =  #{item.exFlagIsps}
+			        ,EX_TYPE_ISPS  =  #{item.exTypeIsps}
+			        ,EX_DATE_ISPS  =  TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_ETC_ISPS   =  #{item.exEtcIsps}
+			        ,MF_USER       =  #{item.mfUser}
+			        ,MF_DATE       =  TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,PERMIT_ORG    =  #{item.permitOrg}
+			        ,PERMIT_MAN    =  #{item.permitMan}
+			        ,PERMIT_DATE   =  TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,SSAS_FLAG     =  #{item.ssasFlag}
+			        ,SSAS_DATE     =  TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,GTON          =  #{item.gton}
+			        ,OLD_IMO_NO    =  #{item.oldImoNo}
+			        ,B_SHIP_NO     =  #{item.bShipNo}
+			        ,B_SHIP_NM     =  #{item.bShipNm}
+			        ,B_SHIP_YN     =  #{item.bShipYn}
+			        ,COMPANY_NAME  =  #{item.companyName}
+			        ,B_GTON        =  #{item.bGton}
+			        ,SAILING_AREA  =  #{item.sailingArea}
+			        ,DP_ID         =  #{item.dpId}
+			        ,SM_ID         =  #{item.smId}
+			        ,SHIP_OWNER    =  #{item.shipOwner}
+			        ,SAILING_GUBN  =  #{item.sailingGubn}
+			        ,CHARGE_SEQ    =  #{item.chargeSeq}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SHIP_NO
+				        ,SHIP_KRNAME
+				        ,SHIP_ENNAME
+				        ,OWNER_KR
+				        ,OWNER_EN
+				        ,CALLSIGN
+				        ,IMO_NO
+				        ,COM_ID
+				        ,COM_SAFE_ID
+				        ,SHIP_PORT
+				        ,SHIP_WEIGHT
+				        ,ORG_CODE
+				        ,SHIP_KIND
+				        ,SHIP_TYPE
+				        ,GICOMS_SEQ
+				        ,SSAS_SEQ
+				        ,EX_FLAG
+				        ,EX_TYPE
+				        ,EX_DATE
+				        ,EX_ETC
+				        ,EX_FLAG_ISPS
+				        ,EX_TYPE_ISPS
+				        ,EX_DATE_ISPS
+				        ,EX_ETC_ISPS
+				        ,MF_USER
+				        ,MF_DATE
+				        ,PERMIT_ORG
+				        ,PERMIT_MAN
+				        ,PERMIT_DATE
+				        ,SSAS_FLAG
+				        ,SSAS_DATE
+				        ,GTON
+				        ,OLD_IMO_NO
+				        ,B_SHIP_NO
+				        ,B_SHIP_NM
+				        ,B_SHIP_YN
+				        ,COMPANY_NAME
+				        ,B_GTON
+				        ,SAILING_AREA
+				        ,DP_ID
+				        ,SM_ID
+				        ,SHIP_OWNER
+				        ,SAILING_GUBN
+				        ,CHARGE_SEQ
+					 )
+					 VALUES
+					 (
+						 #{item.shipNo}
+				        ,#{item.shipKrname}
+				        ,#{item.shipEnname}
+				        ,#{item.ownerKr}
+				        ,#{item.ownerEn}
+				        ,#{item.callsign}
+				        ,#{item.imoNo}
+				        ,#{item.comId}
+				        ,#{item.comSafeId}
+				        ,#{item.shipPort}
+				        ,#{item.shipWeight}
+				        ,#{item.orgCode}
+				        ,#{item.shipKind}
+				        ,#{item.shipType}
+				        ,#{item.gicomsSeq}
+				        ,#{item.ssasSeq}
+				        ,#{item.exFlag}
+				        ,#{item.exType}
+				        ,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.exEtc}
+				        ,#{item.exFlagIsps}
+				        ,#{item.exTypeIsps}
+				        ,TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.exEtcIsps}
+				        ,#{item.mfUser}
+				        ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.permitOrg}
+				        ,#{item.permitMan}
+				        ,TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.ssasFlag}
+				        ,TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.gton}
+				        ,#{item.oldImoNo}
+				        ,#{item.bShipNo}
+				        ,#{item.bShipNm}
+				        ,#{item.bShipYn}
+				        ,#{item.companyName}
+				        ,#{item.bGton}
+				        ,#{item.sailingArea}
+				        ,#{item.dpId}
+				        ,#{item.smId}
+				        ,#{item.shipOwner}
+				        ,#{item.sailingGubn}
+				        ,#{item.chargeSeq}
+					 );
+
+			</foreach>
+		END;
+	</update>
+	<update id="mergeOuterGmtShipMaster" parameterType="java.util.List">
+	/* IntMapper.mergeOuterGmtShipMaster */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_OUTER_SHIP_MASTER ORG
+				USING ( SELECT
+				               #{item.shipNo}       SHIP_NO
+				              ,#{item.shipKrname}   SHIP_KRNAME
+				              ,#{item.shipEnname}   SHIP_ENNAME
+				              ,#{item.ownerKr}      OWNER_KR
+				              ,#{item.ownerEn}      OWNER_EN
+				              ,#{item.callsign}     CALLSIGN
+				              ,#{item.imoNo}        IMO_NO
+				              ,#{item.comId}        COM_ID
+				              ,#{item.comSafeId}    COM_SAFE_ID
+				              ,#{item.shipPort}     SHIP_PORT
+				              ,#{item.shipWeight}   SHIP_WEIGHT
+				              ,#{item.orgCode}      ORG_CODE
+				              ,#{item.shipKind}     SHIP_KIND
+				              ,#{item.shipType}     SHIP_TYPE
+				              ,#{item.gicomsSeq}    GICOMS_SEQ
+				              ,#{item.ssasSeq}      SSAS_SEQ
+				              ,#{item.exFlag}       EX_FLAG
+				              ,#{item.exType}       EX_TYPE
+				              ,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss') EX_DATE
+				              ,#{item.exEtc}        EX_ETC
+				              ,#{item.exFlagIsps}   EX_FLAG_ISPS
+				              ,#{item.exTypeIsps}   EX_TYPE_ISPS
+				              ,TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')   EX_DATE_ISPS
+				              ,#{item.exEtcIsps}    EX_ETC_ISPS
+				              ,#{item.mfUser}       MF_USER
+				              ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')       MF_DATE
+				              ,#{item.permitOrg}    PERMIT_ORG
+				              ,#{item.permitMan}    PERMIT_MAN
+				              ,TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')   PERMIT_DATE
+				              ,#{item.ssasFlag}     SSAS_FLAG
+				              ,TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')    SSAS_DATE
+				              ,#{item.gton}         GTON
+				              ,#{item.oldImoNo}     OLD_IMO_NO
+				              ,#{item.bShipNo}      B_SHIP_NO
+				              ,#{item.bShipNm}      B_SHIP_NM
+				              ,#{item.bShipYn}      B_SHIP_YN
+				              ,#{item.companyName}  COMPANY_NAME
+				              ,#{item.bGton}        B_GTON
+				              ,#{item.sailingArea}  SAILING_AREA
+				              ,#{item.dpId}         DP_ID
+				              ,#{item.smId}         SM_ID
+				              ,#{item.shipOwner}    SHIP_OWNER
+				              ,#{item.sailingGubn}  SAILING_GUBN
+				              ,#{item.chargeSeq}    CHARGE_SEQ
+						  FROM DUAL
+				       ) CMP
+				   ON (ORG.SHIP_NO = #{item.shipNo})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SHIP_KRNAME   =  #{item.shipKrname}
+			        ,SHIP_ENNAME   =  #{item.shipEnname}
+			        ,OWNER_KR      =  #{item.ownerKr}
+			        ,OWNER_EN      =  #{item.ownerEn}
+			        ,CALLSIGN      =  #{item.callsign}
+			        ,IMO_NO        =  #{item.imoNo}
+			        ,COM_ID        =  #{item.comId}
+			        ,COM_SAFE_ID   =  #{item.comSafeId}
+			        ,SHIP_PORT     =  #{item.shipPort}
+			        ,SHIP_WEIGHT   =  #{item.shipWeight}
+			        ,ORG_CODE      =  #{item.orgCode}
+			        ,SHIP_KIND     =  #{item.shipKind}
+			        ,SHIP_TYPE     =  #{item.shipType}
+			        ,GICOMS_SEQ    =  #{item.gicomsSeq}
+			        ,SSAS_SEQ      =  #{item.ssasSeq}
+			        ,EX_FLAG       =  #{item.exFlag}
+			        ,EX_TYPE       =  #{item.exType}
+			        ,EX_DATE       =  TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_ETC        =  #{item.exEtc}
+			        ,EX_FLAG_ISPS  =  #{item.exFlagIsps}
+			        ,EX_TYPE_ISPS  =  #{item.exTypeIsps}
+			        ,EX_DATE_ISPS  =  TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,EX_ETC_ISPS   =  #{item.exEtcIsps}
+			        ,MF_USER       =  #{item.mfUser}
+			        ,MF_DATE       =  TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,PERMIT_ORG    =  #{item.permitOrg}
+			        ,PERMIT_MAN    =  #{item.permitMan}
+			        ,PERMIT_DATE   =  TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,SSAS_FLAG     =  #{item.ssasFlag}
+			        ,SSAS_DATE     =  TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')
+			        ,GTON          =  #{item.gton}
+			        ,OLD_IMO_NO    =  #{item.oldImoNo}
+			        ,B_SHIP_NO     =  #{item.bShipNo}
+			        ,B_SHIP_NM     =  #{item.bShipNm}
+			        ,B_SHIP_YN     =  #{item.bShipYn}
+			        ,COMPANY_NAME  =  #{item.companyName}
+			        ,B_GTON        =  #{item.bGton}
+			        ,SAILING_AREA  =  #{item.sailingArea}
+			        ,DP_ID         =  #{item.dpId}
+			        ,SM_ID         =  #{item.smId}
+			        ,SHIP_OWNER    =  #{item.shipOwner}
+			        ,SAILING_GUBN  =  #{item.sailingGubn}
+			        ,CHARGE_SEQ    =  #{item.chargeSeq}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SHIP_NO
+				        ,SHIP_KRNAME
+				        ,SHIP_ENNAME
+				        ,OWNER_KR
+				        ,OWNER_EN
+				        ,CALLSIGN
+				        ,IMO_NO
+				        ,COM_ID
+				        ,COM_SAFE_ID
+				        ,SHIP_PORT
+				        ,SHIP_WEIGHT
+				        ,ORG_CODE
+				        ,SHIP_KIND
+				        ,SHIP_TYPE
+				        ,GICOMS_SEQ
+				        ,SSAS_SEQ
+				        ,EX_FLAG
+				        ,EX_TYPE
+				        ,EX_DATE
+				        ,EX_ETC
+				        ,EX_FLAG_ISPS
+				        ,EX_TYPE_ISPS
+				        ,EX_DATE_ISPS
+				        ,EX_ETC_ISPS
+				        ,MF_USER
+				        ,MF_DATE
+				        ,PERMIT_ORG
+				        ,PERMIT_MAN
+				        ,PERMIT_DATE
+				        ,SSAS_FLAG
+				        ,SSAS_DATE
+				        ,GTON
+				        ,OLD_IMO_NO
+				        ,B_SHIP_NO
+				        ,B_SHIP_NM
+				        ,B_SHIP_YN
+				        ,COMPANY_NAME
+				        ,B_GTON
+				        ,SAILING_AREA
+				        ,DP_ID
+				        ,SM_ID
+				        ,SHIP_OWNER
+				        ,SAILING_GUBN
+				        ,CHARGE_SEQ
+					 )
+					 VALUES
+					 (
+						 #{item.shipNo}
+				        ,#{item.shipKrname}
+				        ,#{item.shipEnname}
+				        ,#{item.ownerKr}
+				        ,#{item.ownerEn}
+				        ,#{item.callsign}
+				        ,#{item.imoNo}
+				        ,#{item.comId}
+				        ,#{item.comSafeId}
+				        ,#{item.shipPort}
+				        ,#{item.shipWeight}
+				        ,#{item.orgCode}
+				        ,#{item.shipKind}
+				        ,#{item.shipType}
+				        ,#{item.gicomsSeq}
+				        ,#{item.ssasSeq}
+				        ,#{item.exFlag}
+				        ,#{item.exType}
+				        ,TO_DATE(#{item.exDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.exEtc}
+				        ,#{item.exFlagIsps}
+				        ,#{item.exTypeIsps}
+				        ,TO_DATE(#{item.exDateIsps}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.exEtcIsps}
+				        ,#{item.mfUser}
+				        ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.permitOrg}
+				        ,#{item.permitMan}
+				        ,TO_DATE(#{item.permitDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.ssasFlag}
+				        ,TO_DATE(#{item.ssasDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.gton}
+				        ,#{item.oldImoNo}
+				        ,#{item.bShipNo}
+				        ,#{item.bShipNm}
+				        ,#{item.bShipYn}
+				        ,#{item.companyName}
+				        ,#{item.bGton}
+				        ,#{item.sailingArea}
+				        ,#{item.dpId}
+				        ,#{item.smId}
+				        ,#{item.shipOwner}
+				        ,#{item.sailingGubn}
+				        ,#{item.chargeSeq}
+					 );
+
+			</foreach>
+		END;
+	</update>
+
+
+	<update id="mergeGmtIspsCsr" parameterType="java.util.List">
+	/* IntMapper.mergeGmtIspsCsr */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_ISPS_CSR ORG
+				USING ( SELECT #{item.csrId}             CSR_ID
+						      ,#{item.csrNo}             CSR_NO
+						      ,#{item.shipNo}            SHIP_NO
+						      ,#{item.imoNo}             IMO_NO
+						      ,#{item.csrDate}           CSR_DATE
+						      ,#{item.csrState}          CSR_STATE
+						      ,#{item.csrRegDate}        CSR_REG_DATE
+						      ,#{item.csrOwner}          CSR_OWNER
+						      ,#{item.csrOwnerImo}       CSR_OWNER_IMO
+						      ,#{item.csrOwnerAddr}      CSR_OWNER_ADDR
+						      ,#{item.csrBareCom}        CSR_BARE_COM
+						      ,#{item.csrBareComAddr}    CSR_BARE_COM_ADDR
+						      ,#{item.csrClass}          CSR_CLASS
+						      ,#{item.csrDoc}            CSR_DOC
+						      ,#{item.csrDoc2}           CSR_DOC2
+						      ,#{item.csrSmc}            CSR_SMC
+						      ,#{item.csrSmc2}           CSR_SMC2
+						      ,#{item.csrIssc}           CSR_ISSC
+						      ,#{item.csrIssc2}          CSR_ISSC2
+						      ,#{item.exDate}            EX_DATE
+						      ,#{item.csrReissue}        CSR_REISSUE
+						      ,#{item.csrEtc}            CSR_ETC
+						      ,#{item.csrIssueOffice}    CSR_ISSUE_OFFICE
+						      ,#{item.csrIssueDate}      CSR_ISSUE_DATE
+						      ,#{item.csrAuthor}         CSR_AUTHOR
+						      ,#{item.mfUser}            MF_USER
+						      ,#{item.mfDate}            MF_DATE
+						      ,#{item.csrMan}            CSR_MAN
+						      ,#{item.csrReissueEtc}     CSR_REISSUE_ETC
+						      ,#{item.csrIssuePlace}     CSR_ISSUE_PLACE
+						      ,#{item.shipEnname}        SHIP_ENNAME
+						      ,#{item.shipPort}          SHIP_PORT
+						      ,#{item.comEnname}         COM_ENNAME
+						      ,#{item.addrEn}            ADDR_EN
+						      ,#{item.comImoNo}          COM_IMO_NO
+						      ,#{item.addrEn2}           ADDR_EN2
+						      ,#{item.docInputChange}    DOC_INPUT_CHANGE
+						      ,#{item.csrDocCustom}      CSR_DOC_CUSTOM
+						      ,#{item.doc2InputChange}   DOC2_INPUT_CHANGE
+						      ,#{item.csrDoc2Custom}     CSR_DOC2_CUSTOM
+						      ,#{item.smcInputChange}    SMC_INPUT_CHANGE
+						      ,#{item.csrSmcCustom}      CSR_SMC_CUSTOM
+						      ,#{item.smc2InputChange}   SMC2_INPUT_CHANGE
+						      ,#{item.csrSmc2Custom}     CSR_SMC2_CUSTOM
+						      ,#{item.isscInputChange}   ISSC_INPUT_CHANGE
+						      ,#{item.csrIsscCustom}     CSR_ISSC_CUSTOM
+						      ,#{item.issc2InputChange}  ISSC2_INPUT_CHANGE
+						      ,#{item.csrIssc2Custom}    CSR_ISSC2_CUSTOM
+						  FROM DUAL
+				       ) CMP
+				   ON (ORG.CSR_ID = #{item.csrId})
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET CSR_NO                =  #{item.csrNo}
+					,SHIP_NO               =  #{item.shipNo}
+					,IMO_NO                =  #{item.imoNo}
+					,CSR_DATE              =  #{item.csrDate}
+					,CSR_STATE             =  #{item.csrState}
+					,CSR_REG_DATE          =  #{item.csrRegDate}
+					,CSR_OWNER             =  #{item.csrOwner}
+					,CSR_OWNER_IMO         =  #{item.csrOwnerImo}
+					,CSR_OWNER_ADDR        =  #{item.csrOwnerAddr}
+					,CSR_BARE_COM          =  #{item.csrBareCom}
+					,CSR_BARE_COM_ADDR     =  #{item.csrBareComAddr}
+					,CSR_CLASS             =  #{item.csrClass}
+					,CSR_DOC               =  #{item.csrDoc}
+					,CSR_DOC2              =  #{item.csrDoc2}
+					,CSR_SMC               =  #{item.csrSmc}
+					,CSR_SMC2              =  #{item.csrSmc2}
+					,CSR_ISSC              =  #{item.csrIssc}
+					,CSR_ISSC2             =  #{item.csrIssc2}
+					,EX_DATE               =  #{item.exDate}
+					,CSR_REISSUE           =  #{item.csrReissue}
+					,CSR_ETC               =  #{item.csrEtc}
+					,CSR_ISSUE_OFFICE      =  #{item.csrIssueOffice}
+					,CSR_ISSUE_DATE        =  #{item.csrIssueDate}
+					,CSR_AUTHOR            =  #{item.csrAuthor}
+					,MF_USER               =  #{item.mfUser}
+					,MF_DATE               =  TO_DATE(#{item.mfDate},'YYYY-MM-DD hh24:mi:ss')
+					,CSR_MAN               =  #{item.csrMan}
+					,CSR_REISSUE_ETC       =  #{item.csrReissueEtc}
+					,CSR_ISSUE_PLACE       =  #{item.csrIssuePlace}
+					,SHIP_ENNAME           =  #{item.shipEnname}
+					,SHIP_PORT             =  #{item.shipPort}
+					,COM_ENNAME            =  #{item.comEnname}
+					,ADDR_EN               =  #{item.addrEn}
+					,COM_IMO_NO            =  #{item.comImoNo}
+					,ADDR_EN2              =  #{item.addrEn2}
+					,DOC_INPUT_CHANGE      =  #{item.docInputChange}
+					,CSR_DOC_CUSTOM        =  #{item.csrDocCustom}
+					,DOC2_INPUT_CHANGE     =  #{item.doc2InputChange}
+					,CSR_DOC2_CUSTOM       =  #{item.csrDoc2Custom}
+					,SMC_INPUT_CHANGE      =  #{item.smcInputChange}
+					,CSR_SMC_CUSTOM        =  #{item.csrSmcCustom}
+					,SMC2_INPUT_CHANGE     =  #{item.smc2InputChange}
+					,CSR_SMC2_CUSTOM       =  #{item.csrSmc2Custom}
+					,ISSC_INPUT_CHANGE     =  #{item.isscInputChange}
+					,CSR_ISSC_CUSTOM       =  #{item.csrIsscCustom}
+					,ISSC2_INPUT_CHANGE    =  #{item.issc2InputChange}
+					,CSR_ISSC2_CUSTOM      =  #{item.csrIssc2Custom}
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 CSR_ID
+				        ,CSR_NO
+				        ,SHIP_NO
+				        ,IMO_NO
+				        ,CSR_DATE
+				        ,CSR_STATE
+				        ,CSR_REG_DATE
+				        ,CSR_OWNER
+				        ,CSR_OWNER_IMO
+				        ,CSR_OWNER_ADDR
+				        ,CSR_BARE_COM
+				        ,CSR_BARE_COM_ADDR
+				        ,CSR_CLASS
+				        ,CSR_DOC
+				        ,CSR_DOC2
+				        ,CSR_SMC
+				        ,CSR_SMC2
+				        ,CSR_ISSC
+				        ,CSR_ISSC2
+				        ,EX_DATE
+				        ,CSR_REISSUE
+				        ,CSR_ETC
+				        ,CSR_ISSUE_OFFICE
+				        ,CSR_ISSUE_DATE
+				        ,CSR_AUTHOR
+				        ,MF_USER
+				        ,MF_DATE
+				        ,CSR_MAN
+				        ,CSR_REISSUE_ETC
+				        ,CSR_ISSUE_PLACE
+				        ,SHIP_ENNAME
+				        ,SHIP_PORT
+				        ,COM_ENNAME
+				        ,ADDR_EN
+				        ,COM_IMO_NO
+				        ,ADDR_EN2
+				        ,DOC_INPUT_CHANGE
+				        ,CSR_DOC_CUSTOM
+				        ,DOC2_INPUT_CHANGE
+				        ,CSR_DOC2_CUSTOM
+				        ,SMC_INPUT_CHANGE
+				        ,CSR_SMC_CUSTOM
+				        ,SMC2_INPUT_CHANGE
+				        ,CSR_SMC2_CUSTOM
+				        ,ISSC_INPUT_CHANGE
+				        ,CSR_ISSC_CUSTOM
+				        ,ISSC2_INPUT_CHANGE
+				        ,CSR_ISSC2_CUSTOM
+					 )
+					 VALUES
+					 (
+						 #{item.csrId}
+				        ,#{item.csrNo}
+				        ,#{item.shipNo}
+				        ,#{item.imoNo}
+				        ,#{item.csrDate}
+				        ,#{item.csrState}
+				        ,#{item.csrRegDate}
+				        ,#{item.csrOwner}
+				        ,#{item.csrOwnerImo}
+				        ,#{item.csrOwnerAddr}
+				        ,#{item.csrBareCom}
+				        ,#{item.csrBareComAddr}
+				        ,#{item.csrClass}
+				        ,#{item.csrDoc}
+				        ,#{item.csrDoc2}
+				        ,#{item.csrSmc}
+				        ,#{item.csrSmc2}
+				        ,#{item.csrIssc}
+				        ,#{item.csrIssc2}
+				        ,#{item.exDate}
+				        ,#{item.csrReissue}
+				        ,#{item.csrEtc}
+				        ,#{item.csrIssueOffice}
+				        ,#{item.csrIssueDate}
+				        ,#{item.csrAuthor}
+				        ,#{item.mfUser}
+				        ,TO_DATE(#{item.mfDate}, 'YYYY-MM-DD hh24:mi:ss')
+				        ,#{item.csrMan}
+				        ,#{item.csrReissueEtc}
+				        ,#{item.csrIssuePlace}
+				        ,#{item.shipEnname}
+				        ,#{item.shipPort}
+				        ,#{item.comEnname}
+				        ,#{item.addrEn}
+				        ,#{item.comImoNo}
+				        ,#{item.addrEn2}
+				        ,#{item.docInputChange}
+				        ,#{item.csrDocCustom}
+				        ,#{item.doc2InputChange}
+				        ,#{item.csrDoc2Custom}
+				        ,#{item.smcInputChange}
+				        ,#{item.csrSmcCustom}
+				        ,#{item.smc2InputChange}
+				        ,#{item.csrSmc2Custom}
+				        ,#{item.isscInputChange}
+				        ,#{item.csrIsscCustom}
+				        ,#{item.issc2InputChange}
+				        ,#{item.csrIssc2Custom}
+					 );
+
+
+			</foreach>
+		END;
+	</update>
+
+
+	<update id="mergeGmtSealList" parameterType="java.util.List">
+	/* IntMapper.mergeGmtSealList */
+
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_SEAL_INFO ORG
+				USING DUAL ON ( ORG.SEAL_ID = #{item.sealId} )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SEAL_IMAGE         =  #{item.sealImage}
+					,UPDATE_USER     	=  'system'
+					,UPDATE_DATE     	=  SYSDATE
+					,OSCL_SIGN_CODE     =  #{item.osclSignCode}
+					,SEAL_GUBUN    		=  #{item.sealGubun}
+					,IF_STATUS    		=  'N'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SEAL_ID
+				        ,ORG_CODE
+				        ,SEAL_NAME
+				        ,USE_START_DT
+				        ,USE_END_DT
+				        ,SEAL_IMAGE
+				        ,IMAGE_FILE_NM
+				        ,INSERT_USER
+				        ,INSERT_DATE
+				        ,UPDATE_USER
+				        ,UPDATE_DATE
+				        ,USE_YN
+				        ,OSCL_SIGN_CODE
+				        ,FILE_PATH
+				        ,SEAL_GUBUN
+				        ,IF_STATUS
+					 )
+					 VALUES
+					 (
+						 #{item.sealId}
+				        ,#{item.orgCode}
+				        ,#{item.sealName}
+				        ,#{item.useStartDt}
+				        ,#{item.useEndDt}
+				        ,#{item.sealImage}
+				        ,#{item.imageFileNm}
+				        ,#{item.insertUser}
+				        ,SYSDATE
+				        ,#{item.updateUser}
+				        ,SYSDATE
+				        ,#{item.useYn}
+				        ,#{item.osclSignCode}
+				        ,#{item.filePath}
+				        ,#{item.sealGubun}
+				        ,'N'
+					 );
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeGmtSignList" parameterType="java.util.List">
+	/* IntMapper.mergeGmtSignList */
+
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_SEAL_INFO ORG
+				USING DUAL ON ( ORG.SEAL_ID = #{item.sealId} )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SEAL_IMAGE         =  #{item.sealImage}
+					,UPDATE_USER     	=  'system'
+					,UPDATE_DATE     	=  SYSDATE
+					,OSCL_SIGN_CODE     =  #{item.osclSignCode}
+					,SEAL_GUBUN    		=  #{item.sealGubun}
+					,IF_STATUS    		=  'N'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SEAL_ID
+				        ,ORG_CODE
+				        ,SEAL_NAME
+				        ,USE_START_DT
+				        ,USE_END_DT
+				        ,SEAL_IMAGE
+				        ,IMAGE_FILE_NM
+				        ,INSERT_USER
+				        ,INSERT_DATE
+				        ,UPDATE_USER
+				        ,UPDATE_DATE
+				        ,USE_YN
+				        ,OSCL_SIGN_CODE
+				        ,FILE_PATH
+				        ,SEAL_GUBUN
+				        ,IF_STATUS
+					 )
+					 VALUES
+					 (
+						 #{item.sealId}
+				        ,#{item.orgCode}
+				        ,#{item.sealName}
+				        ,#{item.useStartDt}
+				        ,#{item.useEndDt}
+				        ,#{item.sealImage}
+				        ,#{item.imageFileNm}
+				        ,#{item.insertUser}
+				        ,SYSDATE
+				        ,#{item.updateUser}
+				        ,SYSDATE
+				        ,#{item.useYn}
+				        ,#{item.osclSignCode}
+				        ,#{item.filePath}
+				        ,#{item.sealGubun}
+				        ,'N'
+					 );
+			</foreach>
+		END;
+	</update>
+
+
+<select id="selectVecsSealList" resultType="com.vecs.domain.GmtSealInfoDTO">
+	/* 직인정보 IntMapper.selectVecsSealList */
+
+		SELECT SEAL_ID sealId
+		      ,ORG_CODE orgCode
+		      ,SEAL_NAME sealName
+		      ,USE_START_DT useStartDt
+		      ,USE_END_DT useEndDt
+		      ,SEAL_IMAGE sealImage
+		      ,IMAGE_FILE_NM imageFileNm
+		      ,INSERT_USER insertUser
+		      ,INSERT_DATE insertDate
+		      ,UPDATE_USER updateUser
+		      ,UPDATE_DATE updateDate
+		      ,USE_YN useYn
+		      ,OSCL_SIGN_CODE osclSignCode
+		      ,FILE_PATH filePath
+		      ,SEAL_GUBUN sealGubun
+		  FROM GMT_SEAL_INFO
+		 WHERE IF_STATUS = 'N'
+		   AND SEAL_GUBUN = 'SEAL'
+
+	</select>
+
+	<select id="selectVecsSignList" resultType="com.vecs.domain.GmtSealInfoDTO">
+	/* 직인정보 IntMapper.selectVecsSignList */
+
+		SELECT SEAL_ID sealId
+		      ,ORG_CODE orgCode
+		      ,SEAL_NAME sealName
+		      ,USE_START_DT useStartDt
+		      ,USE_END_DT useEndDt
+		      ,SEAL_IMAGE sealImage
+		      ,IMAGE_FILE_NM imageFileNm
+		      ,INSERT_USER insertUser
+		      ,INSERT_DATE insertDate
+		      ,UPDATE_USER updateUser
+		      ,UPDATE_DATE updateDate
+		      ,USE_YN useYn
+		      ,OSCL_SIGN_CODE osclSignCode
+		      ,FILE_PATH filePath
+		      ,SEAL_GUBUN sealGubun
+		  FROM GMT_SEAL_INFO
+		 WHERE IF_STATUS = 'N'
+		   AND SEAL_GUBUN = 'SIGN'
+
+	</select>
+
+	<update id="updateVecsSealIdling" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 직인정보 IntMapper.updateVecsSealIdling */
+		UPDATE GMT_SEAL_INFO
+		   SET IF_STATUS = 'I'
+		 WHERE IF_STATUS = 'N'
+		   AND SEAL_GUBUN = 'SEAL'
+	</update>
+
+	<update id="updateVecsSignIdling" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 직인정보 IntMapper.updateVecsSignIdling */
+		UPDATE GMT_SEAL_INFO
+		   SET IF_STATUS = 'I'
+		 WHERE IF_STATUS = 'N'
+		   AND SEAL_GUBUN = 'SIGN'
+	</update>
+
+	<update id="updateSealIfFinish" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 서명정보 IntMapper.updateSealIfFinish */
+		UPDATE GMT_SEAL_INFO
+		   SET IF_STATUS = 'Y'
+		 WHERE IF_STATUS = 'I'
+		   AND SEAL_GUBUN = 'SEAL'
+	</update>
+
+	<update id="updateSignIfFinish" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 서명정보 IntMapper.updateSignIfFinish */
+		UPDATE GMT_SEAL_INFO
+		   SET IF_STATUS = 'Y'
+		 WHERE IF_STATUS = 'I'
+		   AND SEAL_GUBUN = 'SIGN'
+	</update>
+
+
+</mapper>

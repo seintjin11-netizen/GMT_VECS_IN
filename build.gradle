@@ -1,0 +1,101 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '2.5.0'
+	id 'io.spring.dependency-management' version '1.0.11.RELEASE'
+}
+
+group = 'com.vecs'
+version = '1.0.1'
+sourceCompatibility = '1.8'
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url 'https://www.datanucleus.org/downloads/maven2/' }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-tomcat'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-rest'
+	implementation 'org.springframework:spring-web'
+	implementation 'org.springframework:spring-oxm'
+	implementation 'org.springframework.boot:spring-boot-starter-quartz'
+
+
+
+	implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+	implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:2.2.2'
+
+	implementation 'org.bgee.log4jdbc-log4j2:log4jdbc-log4j2-jdbc4.1:1.16'
+	implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect' /* Thymeleaf Layout */
+
+
+	implementation 'com.github.ulisesbocchio:jasypt-spring-boot:3.0.5'
+	implementation 'com.google.code.gson:gson:2.10.1'
+
+	implementation 'commons-codec:commons-codec:1.15'
+	implementation 'commons-fileupload:commons-fileupload:1.5'
+	implementation 'commons-io:commons-io:2.11.0'
+
+	implementation 'com.fasterxml.jackson.core:jackson-core'
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+	implementation 'com.fasterxml.jackson.core:jackson-annotations'
+	implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
+	implementation 'com.fasterxml.jackson.module:jackson-module-jaxb-annotations'
+	implementation 'org.json:json:20200518'
+
+	implementation 'io.springfox:springfox-swagger2:3.0.0'
+	implementation 'io.springfox:springfox-swagger-ui:3.0.0'
+
+	implementation 'javax.xml.bind:jaxb-api:2.3.1'
+	implementation 'aspectj:aspectjrt:1.5.4'
+	implementation 'com.oracle.ojdbc:ojdbc8:19.3.0.0'
+
+	implementation 'commons-beanutils:commons-beanutils:1.9.4'
+	implementation 'com.oracle.ojdbc:orai18n:19.3.0.0'
+	implementation 'com.oracle.database.jdbc:ojdbc6:11.2.0.4'
+
+//Thanks for using https://jar-download.com
+
+	compileOnly 'org.projectlombok:lombok'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	runtimeOnly 'org.postgresql:postgresql'
+	runtimeOnly 'org.aspectj:aspectjweaver'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDirs = ['src/main/resource']
+            includes = ['**/*','**/**/*']
+        }
+    }
+}
+
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+
+jar {
+	enabled = false
+}
+
+bootJar {
+	jar.enabled = true // 빌드시 jar 을 실행
+}
+

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vecs.mapper.VecsMapper">
+
+	<update id="mergeGmtSealList" parameterType="java.util.List">
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_SEAL_INFO ORG
+				USING DUAL ON ( ORG.SEAL_ID = #{item.sealId} )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SEAL_IMAGE         =  #{item.sealImage}
+					,UPDATE_USER     	=  'system'
+					,UPDATE_DATE     	=  SYSDATE
+					,OSCL_SIGN_CODE     =  #{item.osclSignCode}
+					,SEAL_GUBUN    		=  #{item.sealGubun}
+					,IF_STATUS    		=  'N'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SEAL_ID
+				        ,ORG_CODE
+				        ,SEAL_NAME
+				        ,USE_START_DT
+				        ,USE_END_DT
+				        ,SEAL_IMAGE
+				        ,IMAGE_FILE_NM
+				        ,INSERT_USER
+				        ,INSERT_DATE
+				        ,UPDATE_USER
+				        ,UPDATE_DATE
+				        ,USE_YN
+				        ,OSCL_SIGN_CODE
+				        ,FILE_PATH
+				        ,SEAL_GUBUN
+				        ,IF_STATUS
+					 )
+					 VALUES
+					 (
+						 #{item.sealId}
+				        ,#{item.orgCode}
+				        ,#{item.sealName}
+				        ,#{item.useStartDt}
+				        ,#{item.useEndDt}
+				        ,#{item.sealImage}
+				        ,#{item.imageFileNm}
+				        ,#{item.insertUser}
+				        ,SYSDATE
+				        ,#{item.updateUser}
+				        ,SYSDATE
+				        ,#{item.useYn}
+				        ,#{item.osclSignCode}
+				        ,#{item.filePath}
+				        ,#{item.sealGubun}
+				        ,'N'
+					 );
+			</foreach>
+		END;
+	</update>
+
+	<update id="mergeGmtSignList" parameterType="java.util.List">
+		BEGIN
+			<foreach collection="list" item="item" index="index" separator=" ">
+				MERGE
+				 INTO GMT_SEAL_INFO ORG
+				USING DUAL ON ( ORG.SEAL_ID = #{item.sealId} )
+				WHEN MATCHED THEN
+			  UPDATE
+			     SET SEAL_IMAGE         =  #{item.sealImage}
+					,UPDATE_USER     	=  'system'
+					,UPDATE_DATE     	=  SYSDATE
+					,OSCL_SIGN_CODE     =  #{item.osclSignCode}
+					,SEAL_GUBUN    		=  #{item.sealGubun}
+					,IF_STATUS    		=  'N'
+				WHEN NOT MATCHED THEN
+			   INSERT(
+						 SEAL_ID
+				        ,ORG_CODE
+				        ,SEAL_NAME
+				        ,USE_START_DT
+				        ,USE_END_DT
+				        ,SEAL_IMAGE
+				        ,IMAGE_FILE_NM
+				        ,INSERT_USER
+				        ,INSERT_DATE
+				        ,UPDATE_USER
+				        ,UPDATE_DATE
+				        ,USE_YN
+				        ,OSCL_SIGN_CODE
+				        ,FILE_PATH
+				        ,SEAL_GUBUN
+				        ,IF_STATUS
+					 )
+					 VALUES
+					 (
+						 #{item.sealId}
+				        ,#{item.orgCode}
+				        ,#{item.sealName}
+				        ,#{item.useStartDt}
+				        ,#{item.useEndDt}
+				        ,#{item.sealImage}
+				        ,#{item.imageFileNm}
+				        ,#{item.insertUser}
+				        ,SYSDATE
+				        ,#{item.updateUser}
+				        ,SYSDATE
+				        ,#{item.useYn}
+				        ,#{item.osclSignCode}
+				        ,#{item.filePath}
+				        ,#{item.sealGubun}
+				        ,'N'
+					 );
+			</foreach>
+		END;
+	</update>
+
+
+</mapper>

@@ -1,0 +1,1672 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vecs.mapper.GicomsMapper">
+
+	<select id="selectCertCodeList" resultType="com.vecs.domain.CertDTO">
+
+		SELECT PNT.CERT_CODE
+		      ,PNT.CERT_NO
+		      ,PNT.CERT_DT
+		      ,CASE WHEN PNT.FORMAT_ID = 'T07' THEN 'SECU'
+		            WHEN PNT.FORMAT_ID = 'T06' THEN 'TSEC'
+		            WHEN PNT.FORMAT_ID = 'T08' THEN 'CTSR'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_01' THEN 'COMP'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_02' THEN 'MGMT'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_03' THEN 'TCOM'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_04' THEN 'TMGM'
+		       END EDYC_KND
+		      ,IF_STATUS
+		      ,CASE WHEN PNT.FORMAT_ID = 'T07' THEN 'GICOMS_ISPS'
+		            WHEN PNT.FORMAT_ID = 'T06' THEN 'GICOMS_ISPS'
+		            WHEN PNT.FORMAT_ID = 'T08' THEN 'GICOMS_ISPS'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_01' THEN 'GICOMS_ISM'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_02' THEN 'GICOMS_ISM'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_03' THEN 'GICOMS_ISM'
+		            WHEN PNT.FORMAT_ID = 'FORMAT_04' THEN 'GICOMS_ISM'
+		       END ISSU_SYS_CODE
+		      ,EMP.BELONGING_OFFICE ORG_CODE
+		      ,PNT.CHARGE_SEQ
+		  FROM GMT_CERT_DOC_PRINT PNT
+		      ,COMTNEMPLYRINFO EMP
+		 WHERE PNT.UPDATE_USER_ID = EMP.EMPLYR_ID
+		   AND PNT.IF_STATUS = 'N'
+		   AND PNT.FORMAT_ID IN ('T07','T06','FORMAT_01','FORMAT_02','FORMAT_03','FORMAT_04')
+<!--
+/*
+ * 법령 개정 전 선박이력 기록부 제외
+ *		   AND PNT.FORMAT_ID IN ('T07','T06', 'T08','FORMAT_01','FORMAT_02','FORMAT_03','FORMAT_04')
+/*
+ -->
+
+	</select>
+
+	<update id="updateCertCodeIdling" parameterType="com.vecs.domain.CertDTO">
+		UPDATE GMT_CERT_DOC_PRINT
+		   SET IF_STATUS = 'I'
+		      ,CERT_DT   = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+		 WHERE IF_STATUS = 'N'
+	</update>
+
+	<update id="updateCertCodeFinish" parameterType="com.vecs.domain.CertDTO">
+		UPDATE GMT_CERT_DOC_PRINT
+		   SET IF_STATUS = 'Y'
+		      ,CERT_DT   = TO_CHAR(SYSDATE,'YYYYMMDDHH24MISS')
+		 WHERE IF_STATUS = 'I'
+	</update>
+
+	<select id="selectCertCodeTCOM" resultType="com.vecs.domain.CertDTO">
+		/*임시안전관리적합증서 */
+		SELECT CMP.COM_ID
+			  ,CMP.COM_KRNAME
+			  ,CRT.CERT_INSTYPE
+			  ,CMP.ADDR_KR
+			  ,FC_GET_COMSHIP(CRT.CERT_CODE) COM_SHIP
+			  ,CRT.CERT_INSPECTOR
+			  ,CRT.CERT_CODE
+			  ,CRT.CERT_NO
+			  ,TO_CHAR(CRT.CERT_INSDATE, 'YYYY-MM-DD') CERT_INSDATE
+			  ,TO_CHAR(CRT.CERT_ISSUDATE, 'YYYY-MM-DD') CERT_ISSUDATE
+			  ,TO_CHAR(CRT.CERT_SDATE, 'YYYY-MM-DD') CERT_SDATE
+			  ,TO_CHAR(CRT.CERT_EDATE, 'YYYY-MM-DD') CERT_EDATE
+			  ,FC_GETCDNM(CRT.CERT_INSPORT, '') CERT_INSPORT_NM
+			  ,CRT.CERT_INSPORT CERT_INSPORT_NM
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+		  FROM GMT_CERT_MASTER CRT
+		      ,GMT_CERT_COMPANY CMP
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+			  ,ISMISPS.GMT_CHARGE_LIST CHG
+	     WHERE CRT.CERT_CODE  = CMP.CERT_CODE
+		   AND CRT.CERT_CODE  = PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ = CHG.CHARGE_SEQ(+)
+		   AND CRT.CERT_CODE  = #{certCode}
+
+
+	</select>
+
+	<select id="selectCertCodeTMGM" resultType="com.vecs.domain.CertDTO">
+		/*임시선박안전관리증서 */
+		SELECT MST.CERT_CODE
+		      ,MST.CERT_NO
+		      ,SHP.SHIP_NO
+		      ,SHP.IMO_NO
+		      ,SHP.COM_SAFE_ID COM_ID
+		      ,TO_CHAR(MST.CERT_INSDATE, 'YYYY-MM-DD') CERT_INSDATE
+		      ,MST.CERT_INSPECTOR
+		      ,TO_CHAR(MST.CERT_ISSUDATE, 'YYYY-MM-DD') CERT_ISSUDATE
+		      ,TO_CHAR(MST.CERT_SDATE, 'YYYY-MM-DD') CERT_SDATE
+		      ,TO_CHAR(MST.CERT_EDATE, 'YYYY-MM-DD') CERT_EDATE
+		      ,FC_GETCDNM(MST.CERT_INSPORT, '') CERT_INSPORT_NM
+		      ,MST.CERT_INSTYPE
+		      ,DECODE(SHP.B_SHIP_NO,'',SHP.SHIP_NO,SHP.SHIP_NO||'/'||SHP.B_SHIP_NO) SHIP_NO
+		      ,DECODE(SHP.B_SHIP_NM,'',SHP.SHIP_KRNAME,SHP.SHIP_KRNAME||'/'||SHP.B_SHIP_NM) SHIP_KRNAME
+		      ,FC_GETCDNM(SHP.SHIP_PORT, '') SHIP_PORT
+		      ,FC_GETCDNM(SHP.SHIP_TYPE, '') SHIP_TYPE
+		      ,DECODE (TO_CHAR(B_GTON), '', TO_CHAR(GTON), GTON || ' / ' || B_GTON) GTON
+		      ,SHP.B_SHIP_NM
+		      ,SHP.B_SHIP_NO
+		      ,SHP.B_GTON
+		      ,SHP.B_SHIP_YN
+		      ,CMP.COM_KRNAME
+		      ,CMP.ADDR_KR
+		      ,MST.CERT_INSPORT
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+		  FROM GMT_CERT_MASTER MST
+		      ,GMT_CERT_SHIP SHP
+			  ,GMT_COMPANY_MASTER CMP
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+			  ,ISMISPS.GMT_CHARGE_LIST CHG
+		 WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+		   AND SHP.COM_SAFE_ID 	= CMP.COM_ID(+)
+		   AND MST.CERT_CODE  	= PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ 	= CHG.CHARGE_SEQ(+)
+		   AND MST.CERT_CODE 	= #{certCode}
+
+
+	</select>
+
+	<select id="selectCertCodeTSEC" resultType="com.vecs.domain.CertDTO">
+		/* 임시국제선박보안증서 */
+		SELECT SHP.SHIP_ENNAME
+			  ,SHP.SHIP_NO
+			  ,FC_GETCDNM(SHP.SHIP_PORT, 'E')
+			  ,FC_GETCDNM(SHP.SHIP_TYPE, 'E')
+			  ,SHP.GTON
+			  ,SHP.IMO_NO
+		      ,SHP.COM_SAFE_ID COM_ID
+			  ,CASE WHEN CMP.COM_ENNAME IS NULL THEN CMP.COM_KRNAME
+			        WHEN CMP.COM_KRNAME IS NULL THEN CMP.COM_ENNAME
+			        WHEN CMP.COM_ENNAME IS NULL AND CMP.COM_KRNAME IS NULL THEN '-'
+			        ELSE CMP.COM_ENNAME
+			   END COM_ENNAME
+			  ,CASE WHEN CMP.ADDR_EN IS NULL THEN CMP.ADDR_KR
+			        WHEN CMP.ADDR_KR IS NULL THEN CMP.ADDR_EN
+			        WHEN CMP.ADDR_EN IS NULL AND CMP.ADDR_KR IS NULL THEN '-'
+			        ELSE CMP.ADDR_EN
+			   END ADDR_EN
+			  ,NVL(CMP.IMO_NO, '-') COM_IMO_NO
+			  ,MST.CERT_CODE
+			  ,MST.CERT_NO
+			  ,MST.CERT_INSPORT
+			  ,FC_GETCDNM(MST.CERT_INSPORT, '') CERT_INSPORT_NM
+			  ,FC_GETCDNM(MST.CERT_INSPORT, 'E') CERT_INSPORT_NM2
+			  ,INITCAP(FC_GETCDNM(MST.CERT_INSPORT, 'E')) CERT_INSPORT_NM3
+			  ,MST.CERT_ISSUPORT
+			  ,FC_GETCDNM(MST.CERT_ISSUPORT, '') CERT_ISSUPORT_NM
+			  ,MST.CERT_INSPECTOR
+			  ,FC_GET_SSC(MST.CERT_CODE, MST.CERT_INSPECTOR) CERT_INSPECTOR_NM
+			  ,MST.CERT_INSSU_OFFICE
+			  ,FC_GETCDNM(MST.CERT_INSSU_OFFICE, '') CERT_INSSU_OFFICE_NM
+			  ,MST.CERT_REISSUE
+			  ,TO_CHAR(MST.CERT_INSDATE, 'YYYY-MM-DD') CERT_INSDATE
+			  ,TO_CHAR(MST.CERT_ISSUDATE, 'YYYY-MM-DD') CERT_ISSUDATE
+			  ,TO_CHAR(MST.CERT_SDATE, 'YYYY-MM-DD') CERT_SDATE
+			  ,TO_CHAR(MST.CERT_EDATE, 'YYYY-MM-DD') CERT_EDATE
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+		  FROM GMT_CERT_MASTER MST
+		      ,GMT_CERT_SHIP SHP
+			  ,GMT_OUTER_COMPANY_MASTER CMP
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+			  ,ISMISPS.GMT_CHARGE_LIST CHG
+		 WHERE MST.CERT_CODE 		= SHP.CERT_CODE
+		   AND SHP.COM_SAFE_ID 		= CMP.COM_ID(+)
+		   AND MST.CERT_CODE  		= PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ 		= CHG.CHARGE_SEQ(+)
+		   AND MST.CERT_TYPE 		= 'D05'
+		   AND MST.CERT_INSTYPE 	= 'C01'
+		   AND MST.CERT_CODE 		= #{certCode}
+
+	</select>
+
+	<select id="selectCertCodeCOMP" resultType="com.vecs.domain.CertDTO">
+		/*안전관리적합증서*/
+		SELECT CRT.CERT_CODE
+	          ,CRT.CERT_NO
+			  ,CRT.CERT_INSTYPE
+			  ,CRT.CERT_INSTYPE_NM
+			  ,CRT.CERT_INSPORT_NM
+			  ,CRT.CERT_INSPORT
+			  ,CRT.CERT_INSPECTOR
+			  ,CRT.CERT_INSDATE
+			  ,CRT.CERT_ISSUDATE
+			  ,CRT.CERT_SDATE
+			  ,CRT.CERT_EDATE
+			  ,CRT.CERT_REISSUE
+			  ,CRT.REISSUE_GUBUN
+			  ,CRT.CHARGE
+			  ,CRT.COM_ID
+			  ,CRT.COM_KRNAME
+			  ,CRT.ADDR_KR
+			  ,CRT.COM_SHIP
+			  ,CRT.CERT_OBSERVE_DETAIL
+			  ,CRT.IMAGE_FILE_NM
+			  ,SGN.CERT_SEQ
+			  ,CRT.DP_PHONE
+			  ,CRT.DP_EMAIL
+			  ,CRT.DP_NAME
+		  FROM(SELECT CRT.CERT_CODE
+					 ,CRT.CERT_NO
+					 ,CRT.CERT_INSTYPE
+					 ,FC_GETCDNM(CRT.CERT_INSTYPE,'') AS CERT_INSTYPE_NM
+					 ,FC_GETCDNM(CRT.CERT_INSPORT,'') AS CERT_INSPORT_NM
+					 ,CRT.CERT_INSPORT
+					 ,CRT.CERT_INSPECTOR
+					 ,TO_CHAR(CRT.CERT_INSDATE,'YYYY-MM-DD') AS CERT_INSDATE
+					 ,TO_CHAR(CRT.CERT_ISSUDATE,'YYYY-MM-DD') AS CERT_ISSUDATE
+					 ,TO_CHAR(CRT.CERT_SDATE,'YYYY-MM-DD') AS CERT_SDATE
+					 ,TO_CHAR(CRT.CERT_EDATE,'YYYY-MM-DD') AS CERT_EDATE
+					 ,CRT.CERT_REISSUE
+					 ,CRT.REISSUE_GUBUN
+					 ,CRT.CHARGE
+					 ,CMP.COM_ID
+					 ,CMP.COM_KRNAME
+					 ,CMP.ADDR_KR
+					 ,FC_GET_COMSHIP(CRT.CERT_CODE) COM_SHIP
+					 ,CRT.CERT_OBSERVE_DETAIL
+					 ,ORG.IMAGE_FILE_NM
+					 ,CHG.CHARGE_CP DP_PHONE
+					 ,CHG.CHARGE_EMAIL DP_EMAIL
+					 ,CHG.CHARGE_NM DP_NAME
+				 FROM GMT_CERT_MASTER CRT
+					 ,GMT_CERT_COMPANY CMP
+					 ,(SELECT ORG_CODE
+							 ,IMAGE_FILE_NM
+						 FROM(SELECT RANK() OVER(PARTITION BY ORG_CODE ORDER BY NVL(UPDATE_DATE,INSERT_DATE) DESC,SEAL_ID DESC) AS RK
+								    ,ORG_CODE
+								    ,IMAGE_FILE_NM
+							    FROM GMT_SEAL_INFO
+							   WHERE USE_YN='Y'
+							  )
+					    WHERE RK=1
+					   ) ORG
+					   ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+					   ,ISMISPS.GMT_CHARGE_LIST CHG
+				WHERE CRT.CERT_CODE    =CMP.CERT_CODE
+				  AND CRT.CERT_TYPE IN ('D01','D03','D02')
+				  AND CRT.CERT_INSPORT = ORG.ORG_CODE(+)
+				  AND CRT.CERT_CODE    = PNT.CERT_CODE
+				  AND PNT.CHARGE_SEQ   = CHG.CHARGE_SEQ(+)
+				  AND CRT.CERT_INSTYPE != 'B09'
+				  AND CRT.CERT_INSTYPE IN('B02','B03','B04','B05','B06','B07','C02','C03','C04')
+				  AND CRT.CERT_CODE    = #{certCode}
+			 ) CRT
+			,(SELECT CERT_CODE
+					,MAX(CERT_SEQ) AS CERT_SEQ
+				FROM(SELECT CERT_CODE
+						   ,CERT_SEQ
+					   FROM GMT_CERT_DETAIL
+					  WHERE CERT_CODE IN (SELECT COM.CERT_CODE
+										    FROM GMT_CERT_COMPANY COM
+											    ,GMT_CERT_COMPANY CRT
+										   WHERE COM.COM_ID=CRT.COM_ID
+											 AND CRT.CERT_CODE = #{certCode}
+										  )
+				   ORDER BY CERT_SEQ DESC
+					 )
+		    GROUP BY CERT_CODE
+			  ) SGN
+		WHERE CRT.CERT_CODE=SGN.CERT_CODE(+)
+	 ORDER BY CRT.CERT_CODE DESC
+			,CRT.CERT_INSDATE DESC
+
+	</select>
+
+	<select id="selectCertCodeMGMT" resultType="com.vecs.domain.CertDTO">
+		/*선박안전관리증서*/
+		SELECT
+		       MST.CERT_CODE
+		      ,MST.CERT_NO
+		      ,SHP.SHIP_NO
+		      ,SHP.IMO_NO
+		      ,SHP.COM_SAFE_ID COM_ID
+		      ,TO_CHAR(MST.CERT_INSDATE, 'YYYY-MM-DD') CERT_INSDATE
+		      ,MST.CERT_INSPECTOR
+		      ,TO_CHAR(MST.CERT_ISSUDATE, 'YYYY-MM-DD') CERT_ISSUDATE
+		      ,TO_CHAR(MST.CERT_SDATE, 'YYYY-MM-DD') CERT_SDATE
+		      ,TO_CHAR(MST.CERT_EDATE, 'YYYY-MM-DD') CERT_EDATE
+		      ,FC_GETCDNM(MST.CERT_INSPORT, '') CERT_INSPORT_NM
+		      ,MST.CERT_INSTYPE
+		      ,DECODE(SHP.B_SHIP_NO,'',SHP.SHIP_NO,SHP.SHIP_NO||'/'||SHP.B_SHIP_NO) SHIP_NO
+		      ,DECODE(SHP.B_SHIP_NM,'',SHP.SHIP_KRNAME,SHP.SHIP_KRNAME||'/'||SHP.B_SHIP_NM) SHIP_KRNAME
+		      ,FC_GETCDNM(SHP.SHIP_PORT, '') SHIP_PORT
+		      ,FC_GETCDNM(SHP.SHIP_TYPE, '') SHIP_TYPE
+		      ,DECODE (TO_CHAR(B_GTON), '', TO_CHAR(GTON), GTON || ' / ' || B_GTON) GTON
+		      ,SHP.B_SHIP_NM
+		      ,SHP.B_SHIP_NO
+		      ,SHP.B_GTON
+		      ,SHP.B_SHIP_YN
+		      ,CMP.COM_KRNAME
+		      ,CMP.ADDR_KR
+		      ,MST.CERT_INSPORT
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+		  FROM GMT_CERT_MASTER MST
+		      ,GMT_CERT_SHIP SHP
+			  ,GMT_COMPANY_MASTER CMP
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+		      ,ISMISPS.GMT_CHARGE_LIST CHG
+		 WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+		   AND SHP.COM_SAFE_ID 	= CMP.COM_ID(+)
+		   AND MST.CERT_CODE    = PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ   = CHG.CHARGE_SEQ(+)
+		   AND MST.CERT_INSTYPE != 'C01'
+		   AND MST.CERT_CODE 	= #{certCode}
+
+	</select>
+
+	<select id="selectCertCodeSECU" resultType="com.vecs.domain.CertDTO">
+		/*국제선박보안증서*/
+		SELECT
+			   SHP.SHIP_ENNAME
+		      ,SHP.SHIP_NO
+		      ,FC_GETCDNM(SHP.SHIP_PORT, 'E') SHIP_PORT_NM
+		      ,FC_GETCDNM(SHP.SHIP_TYPE, 'E') SHIP_TYPE_NM
+		      ,SHP.GTON SHIP_WEIGHT
+		      ,SHP.IMO_NO
+		      ,SHP.COM_SAFE_ID COM_ID
+		      ,CASE WHEN CMP.COM_ENNAME IS NULL THEN CMP.COM_KRNAME
+	                WHEN CMP.COM_KRNAME IS NULL THEN CMP.COM_ENNAME
+	                WHEN CMP.COM_ENNAME IS NULL AND CMP.COM_KRNAME IS NULL THEN '-'
+	                ELSE CMP.COM_ENNAME
+	           END COM_ENNAME
+		      ,CASE WHEN CMP.ADDR_EN IS NULL THEN CMP.ADDR_KR
+	                WHEN CMP.ADDR_KR IS NULL THEN CMP.ADDR_EN
+	                WHEN CMP.ADDR_EN IS NULL AND CMP.ADDR_KR IS NULL THEN '-'
+	                ELSE CMP.ADDR_EN
+	           END ADDR_EN
+		      ,NVL(CMP.IMO_NO, '-') COM_IMO_NO
+		      ,CRT.CERT_CODE
+		      ,CRT.CERT_NO
+		      ,CRT.CERT_INSPORT
+		      ,FC_GETCDNM(CRT.CERT_INSPORT, '') CERT_INSPORT_NM
+		      ,FC_GETCDNM(CRT.CERT_INSPORT, 'E') CERT_INSPORT_NM2
+		      ,INITCAP(FC_GETCDNM(CRT.CERT_INSPORT, 'E')) CERT_INSPORT_NM3
+		      ,CRT.CERT_ISSUPORT
+		      ,FC_GETCDNM(CRT.CERT_ISSUPORT, '') CERT_ISSUPORT_NM
+		      ,FC_GETCDNM(CRT.CERT_ISSUPORT, 'E') CERT_ISSUPORT_NM2
+		      ,INITCAP(FC_GETCDNM(CRT.CERT_ISSUPORT, 'E')) CERT_ISSUPORT_NM3
+		      ,CRT.CERT_INSPECTOR
+		      ,FC_GET_SSC(CRT.CERT_CODE, CRT.CERT_INSPECTOR) CERT_INSPECTOR_NM
+		      ,CRT.CERT_INSSU_OFFICE
+		      ,FC_GETCDNM(CRT.CERT_INSSU_OFFICE, '') CERT_INSSU_OFFICE_NM
+		      ,FC_GETCDNM(CRT.CERT_INSSU_OFFICE, 'E') CERT_INSSU_OFFICE_NM2
+		      ,INITCAP(FC_GETCDNM(CRT.CERT_INSSU_OFFICE, 'E')) CERT_INSSU_OFFICE_NM3
+		      ,CRT.CERT_REISSUE
+		      ,TO_CHAR(CRT.CERT_INSDATE, 'YYYY-MM-DD') CERT_INSDATE
+		      ,TO_CHAR(CRT.CERT_ISSUDATE, 'YYYY-MM-DD') CERT_ISSUDATE
+		      ,TO_CHAR(CRT.CERT_SDATE, 'YYYY-MM-DD') CERT_SDATE
+		      ,TO_CHAR(CRT.CERT_EDATE, 'YYYY-MM-DD') CERT_EDATE
+		      ,CRT.CERT_INSTYPE
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+	      FROM GMT_CERT_MASTER CRT
+		      ,GMT_CERT_SHIP SHP
+		   	  ,GMT_OUTER_COMPANY_MASTER CMP
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+		      ,ISMISPS.GMT_CHARGE_LIST CHG
+	     WHERE CRT.CERT_CODE 	= SHP.CERT_CODE
+		   AND SHP.COM_SAFE_ID 	= CMP.COM_ID(+)
+		   AND CRT.CERT_CODE    = PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ   = CHG.CHARGE_SEQ(+)
+		   AND CRT.CERT_TYPE 	= 'D05'
+		   AND CRT.CERT_INSTYPE NOT IN ('C01','C05','C06')
+		   AND CRT.CERT_CODE 	= #{certCode}
+
+	</select>
+
+	<select id="selectCertCodeCTSR" resultType="com.vecs.domain.CertDTO">
+		/*선박이력기록부 */
+
+		SELECT
+		       A.SHIP_NO AS "shipNo"
+		   	  ,A.SHIP_ENNAME AS "shipEnname"
+		      ,FC_GETCDNM(A.SHIP_PORT,  'E') AS "shipPortNm"
+		      ,A.IMO_NO AS "imoNo"
+		      ,NVL(B.COM_ENNAME, B.COM_KRNAME) AS "comEnname"
+		      ,B.IMO_NO AS "comImoNo"
+		      ,NVL(B.ADDR_EN, B.ADDR_KR) AS "addrEn"
+		      ,C.CSR_ID AS "csrId"
+		      ,C.CSR_NO AS "csrNo"
+		      ,C.CSR_ID AS "certCode"
+		      ,C.CSR_NO AS "certNo"
+		      ,C.CSR_ISSUE_OFFICE AS "csrIssueOffice"
+		      ,C.CSR_ISSUE_DATE AS "csrIssueDate"
+		      ,C.CSR_ISSUE_PLACE AS "csrIssuePlace"
+		      ,C.CSR_MAN AS "csrMan"
+		      ,C.CSR_AUTHOR AS "csrAuthor"
+		      ,C.CSR_DATE AS "csrDate"
+		      ,C.CSR_STATE AS "csrState"
+		      ,C.CSR_REG_DATE "csrRegDate"
+		      ,C.CSR_OWNER AS "csrOwner"
+		      ,C.CSR_OWNER_IMO AS "csrOwnerImo"
+		      ,C.CSR_OWNER_ADDR AS "csrOwnerAddr"
+		      ,C.CSR_BARE_COM AS "csrBareCom"
+		      ,C.CSR_BARE_COM_ADDR AS "csrBareComAddr"
+		      ,C.CSR_CLASS AS "csrClass"
+		      ,C.CSR_DOC AS "csrDoc"
+		      ,FC_GETCDNM(C.CSR_DOC, 'E') AS "csrDocNm"
+		      ,C.DOC_INPUT_CHANGE AS "docInputChange"
+		      ,C.CSR_DOC_CUSTOM AS "csrDocCustom"
+		      ,C.CSR_DOC2 AS "csrDoc2"
+		      ,FC_GETCDNM(C.CSR_DOC2, 'E') AS "csrDoc2Nm"
+		      ,C.DOC2_INPUT_CHANGE AS "doc2InputChange"
+		      ,C.CSR_DOC2_CUSTOM AS "csrDoc2Custom"
+		      ,C.CSR_SMC AS "csrSmc"
+		      ,FC_GETCDNM(C.CSR_SMC, 'E') AS "csrSmcNm"
+		      ,C.SMC_INPUT_CHANGE AS "smcInputChange"
+		      ,C.CSR_SMC_CUSTOM AS "csrSmcCustom"
+		      ,C.CSR_SMC2 AS "csrSmc2"
+		      ,FC_GETCDNM(C.CSR_SMC2, 'E') AS "csrSmc2Nm"
+		      ,C.SMC2_INPUT_CHANGE AS "smc2InputChange"
+		      ,C.CSR_SMC2_CUSTOM AS "csrSmc2Custom"
+		      ,C.CSR_ISSC AS "csrIssc"
+		      ,FC_GETCDNM(C.CSR_ISSC, 'E') AS "csrIsscNm"
+		      ,C.ISSC_INPUT_CHANGE AS "isscInputChange"
+		      ,C.CSR_ISSC_CUSTOM AS "csrIsscCustom"
+		      ,C.CSR_ISSC2 AS "csrIssc2"
+		      ,FC_GETCDNM(C.CSR_ISSC2, 'E') AS "csrIssc2Nm"
+		      ,C.ISSC2_INPUT_CHANGE AS "issc2InputChange"
+		      ,C.CSR_ISSC2_CUSTOM AS "csrIssc2Custom"
+		      ,C.EX_DATE AS "exDate"
+		      ,C.CSR_ETC AS "csrEtc"
+		      ,C.CSR_REISSUE AS "csrReissue"
+		      ,C.CSR_REISSUE_ETC AS "csrReissueEtc"
+			  ,CHG.CHARGE_CP DP_PHONE
+			  ,CHG.CHARGE_EMAIL DP_EMAIL
+			  ,CHG.CHARGE_NM DP_NAME
+		  FROM GMT_OUTER_SHIP_MASTER A
+		      ,GMT_OUTER_COMPANY_MASTER B
+		      ,GMT_ISPS_CSR C
+		      ,ISMISPS.GMT_CERT_DOC_PRINT PNT
+		      ,ISMISPS.GMT_CHARGE_LIST CHG
+		 WHERE C.CSR_ID = #{certCode}
+		   AND C.SHIP_NO = A.SHIP_NO
+           AND A.COM_SAFE_ID = B.COM_ID(+)
+		   AND C.CSR_ID    = PNT.CERT_CODE
+		   AND PNT.CHARGE_SEQ   = CHG.CHARGE_SEQ(+)
+
+	</select>
+
+	<select id="selectCertMaster" resultType="com.vecs.domain.CertMasterDTO">
+		/*ISMISPS 증서*/
+		SELECT CERT_CODE
+			  ,CERT_NO
+			  ,CERT_TYPE
+			  ,CERT_ORG
+			  ,CERT_INSPORT
+			  ,TO_CHAR(CERT_INSDATE,'YYYYMMDDHH24MISS') CERT_INSDATE
+			  ,CERT_INSPECTOR
+			  ,CERT_INSTYPE
+			  ,TO_CHAR(CERT_ISSUDATE,'YYYYMMDDHH24MISS') CERT_ISSUDATE
+			  ,CERT_MDCY
+			  ,CERT_SDCY
+			  ,CERT_MDCY_ETC
+			  ,CERT_SDCY_ETC
+			  ,TO_CHAR(CERT_SDATE,'YYYYMMDDHH24MISS') CERT_SDATE
+			  ,TO_CHAR(CERT_EDATE,'YYYYMMDDHH24MISS') CERT_EDATE
+			  ,CERT_REISSUE
+			  ,REGISTER_ID
+			  ,REISSUE_GUBUN
+			  ,MF_USER
+			  ,TO_CHAR(MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+			  ,CERT_MDCY_CODE
+			  ,CERT_SDCY_CODE
+			  ,CHARGE
+			  ,CERT_OBSERVE_DETAIL
+			  ,TO_CHAR(INSERT_DATE,'YYYYMMDDHH24MISS') INSERT_DATE
+			  ,CERT_ISSUPORT
+			  ,CERT_INSSU_OFFICE
+		  FROM GMT_CERT_MASTER
+		 WHERE CERT_CODE = #{certCode}
+	</select>
+
+	<select id="extraSelectCertMaster" resultType="com.vecs.domain.CertMasterDTO">
+		/*ISMISPS 증서*/
+		SELECT CERT_CODE
+			  ,CERT_NO
+			  ,CERT_TYPE
+			  ,CERT_ORG
+			  ,CERT_INSPORT
+			  ,TO_CHAR(CERT_INSDATE,'YYYYMMDDHH24MISS') CERT_INSDATE
+			  ,CERT_INSPECTOR
+			  ,CERT_INSTYPE
+			  ,TO_CHAR(CERT_ISSUDATE,'YYYYMMDDHH24MISS') CERT_ISSUDATE
+			  ,CERT_MDCY
+			  ,CERT_SDCY
+			  ,CERT_MDCY_ETC
+			  ,CERT_SDCY_ETC
+			  ,TO_CHAR(CERT_SDATE,'YYYYMMDDHH24MISS') CERT_SDATE
+			  ,TO_CHAR(CERT_EDATE,'YYYYMMDDHH24MISS') CERT_EDATE
+			  ,CERT_REISSUE
+			  ,REGISTER_ID
+			  ,REISSUE_GUBUN
+			  ,MF_USER
+			  ,TO_CHAR(MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+			  ,CERT_MDCY_CODE
+			  ,CERT_SDCY_CODE
+			  ,CHARGE
+			  ,CERT_OBSERVE_DETAIL
+			  ,TO_CHAR(INSERT_DATE,'YYYYMMDDHH24MISS') INSERT_DATE
+			  ,CERT_ISSUPORT
+			  ,CERT_INSSU_OFFICE
+		  FROM GMT_CERT_MASTER
+		 WHERE CERT_NO = #{certNo}
+		   AND CERT_CODE <![CDATA[ < ]]> #{certCode}
+	  ORDER BY CERT_CODE
+	</select>
+
+	<select id="selectCertMasterList" resultType="com.vecs.domain.CertMasterDTO">
+		/*ISMISPS 증서*/
+		SELECT CERT_CODE
+			  ,CERT_NO
+			  ,CERT_TYPE
+			  ,CERT_ORG
+			  ,CERT_INSPORT
+			  ,TO_CHAR(CERT_INSDATE,'YYYYMMDDHH24MISS') CERT_INSDATE
+			  ,CERT_INSPECTOR
+			  ,CERT_INSTYPE
+			  ,TO_CHAR(CERT_ISSUDATE,'YYYYMMDDHH24MISS') CERT_ISSUDATE
+			  ,CERT_MDCY
+			  ,CERT_SDCY
+			  ,CERT_MDCY_ETC
+			  ,CERT_SDCY_ETC
+			  ,TO_CHAR(CERT_SDATE,'YYYYMMDDHH24MISS') CERT_SDATE
+			  ,TO_CHAR(CERT_EDATE,'YYYYMMDDHH24MISS') CERT_EDATE
+			  ,CERT_REISSUE
+			  ,REGISTER_ID
+			  ,REISSUE_GUBUN
+			  ,MF_USER
+			  ,TO_CHAR(MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+			  ,CERT_MDCY_CODE
+			  ,CERT_SDCY_CODE
+			  ,CHARGE
+			  ,CERT_OBSERVE_DETAIL
+			  ,TO_CHAR(INSERT_DATE,'YYYYMMDDHH24MISS') INSERT_DATE
+			  ,CERT_ISSUPORT
+			  ,CERT_INSSU_OFFICE
+		  FROM GMT_CERT_MASTER
+		 WHERE CERT_NO = #{certNo}
+		   AND CERT_CODE <![CDATA[ <= ]]> #{certCode}
+	  ORDER BY CERT_CODE
+	</select>
+
+	<select id="selectCertCompany" resultType="com.vecs.domain.CertCompanyDTO">
+		/*ISMISPS 선사마스터*/
+		SELECT CMP.CERT_CODE
+		      ,CMP.COM_ID
+		      ,CMP.ORG_CODE
+		      ,CMP.COM_KIND
+		      ,CMP.IMO_NO
+		      ,CMP.COM_KRNAME
+		      ,CMP.COM_ENNAME
+		      ,CMP.BUSINESS_NO
+		      ,CMP.OWNER
+		      ,CMP.COM_TEL
+		      ,CMP.COM_FAX
+		      ,CMP.DP_NAME
+		      ,CMP.DP_PHONE
+		      ,CMP.DP_EMAIL
+		      ,CMP.ZIPCODE
+		      ,CMP.ADDR_KR
+		      ,CMP.ADDR_EN
+		      ,CMP.COM_SHIP
+		      ,CMP.COM_CSO1
+		      ,CMP.COM_CSO2
+		      ,CMP.MF_USER
+		      ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		      ,CMP.OWNER_REGISTRATION_NO
+		      ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+		  FROM GMT_CERT_MASTER CRT
+		      ,GMT_CERT_COMPANY CMP
+	     WHERE CRT.CERT_CODE = CMP.CERT_CODE
+		   AND CRT.CERT_CODE = #{certCode}
+
+	</select>
+
+	<select id="extraSelectCertCompany" resultType="com.vecs.domain.CertCompanyDTO">
+		/*ISMISPS 선사마스터*/
+		SELECT CMP.CERT_CODE
+		      ,CMP.COM_ID
+		      ,CMP.ORG_CODE
+		      ,CMP.COM_KIND
+		      ,CMP.IMO_NO
+		      ,CMP.COM_KRNAME
+		      ,CMP.COM_ENNAME
+		      ,CMP.BUSINESS_NO
+		      ,CMP.OWNER
+		      ,CMP.COM_TEL
+		      ,CMP.COM_FAX
+		      ,CMP.DP_NAME
+		      ,CMP.DP_PHONE
+		      ,CMP.DP_EMAIL
+		      ,CMP.ZIPCODE
+		      ,CMP.ADDR_KR
+		      ,CMP.ADDR_EN
+		      ,CMP.COM_SHIP
+		      ,CMP.COM_CSO1
+		      ,CMP.COM_CSO2
+		      ,CMP.MF_USER
+		      ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		      ,CMP.OWNER_REGISTRATION_NO
+		      ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+		  FROM GMT_CERT_MASTER CRT
+		      ,GMT_CERT_COMPANY CMP
+	     WHERE CRT.CERT_CODE = CMP.CERT_CODE
+		   AND CRT.CERT_NO = #{certNo}
+		   AND CRT.CERT_CODE <![CDATA[ < ]]> #{certCode}
+
+	</select>
+
+	<select id="selectCertDtl" resultType="com.vecs.domain.CertDtlDTO">
+		/* CERT DETAIL */
+	     SELECT  DTL.CERT_CODE
+				,DTL.CERT_SEQ
+				,DTL.CERT_TXT
+				,DTL.CERT_UPDATE_USER
+				,TO_CHAR(DTL.CERT_UPDATE_DATE,'YYYYMMDDHH24MISS') CERT_UPDATE_DATE
+	   	   FROM GMT_CERT_MASTER CRT
+	   	       ,( SELECT CERT_CODE
+	   	                ,CERT_SEQ
+	   	                ,CERT_TXT
+	   	                ,CERT_UPDATE_USER
+	   	                ,CERT_UPDATE_DATE
+	   	                ,ROW_NUMBER() OVER(PARTITION BY CERT_CODE ORDER BY CERT_SEQ DESC) NUM
+	   	            FROM GMT_CERT_DETAIL
+	   	         ) DTL
+	   	  WHERE DTL.NUM 		= 1
+	   	    AND CRT.CERT_CODE 	= DTL.CERT_CODE
+		    AND CRT.CERT_CODE   = #{certCode}
+	</select>
+
+	<select id="selectCertShip" resultType="com.vecs.domain.CertShipDTO">
+		/*ISMISPS 증서 선박연결*/
+		 SELECT CRT.CERT_CODE
+		       ,SHP.SHIP_NO
+		       ,SHP.SHIP_KRNAME
+		       ,SHP.SHIP_ENNAME
+		       ,SHP.OWNER_KR
+		       ,SHP.OWNER_EN
+		       ,SHP.CALLSIGN
+		       ,SHP.IMO_NO
+		       ,DECODE(SHP.COM_ID,'',SHP.COM_SAFE_ID,SHP.COM_ID) COM_ID
+		       ,SHP.COM_SAFE_ID
+		       ,SHP.SHIP_PORT
+		       ,SHP.SHIP_WEIGHT
+		       ,SHP.ORG_CODE
+		       ,SHP.SHIP_KIND
+		       ,SHP.SHIP_TYPE
+		       ,SHP.MF_USER
+		       ,TO_CHAR(SHP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		       ,SHP.GTON
+		       ,SHP.OLD_IMO_NO
+		       ,SHP.B_SHIP_NO
+		       ,SHP.B_SHIP_NM
+		       ,SHP.B_SHIP_YN
+		       ,SHP.B_GTON
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP CS
+		       ,GMT_SHIP_MASTER SHP
+		  WHERE CRT.CERT_CODE = CS.CERT_CODE(+)
+		    AND CS.SHIP_NO = SHP.SHIP_NO(+)
+            AND CRT.CERT_CODE = #{certCode}
+
+	</select>
+
+	<select id="selectCertShipIsps" resultType="com.vecs.domain.CertShipDTO">
+		/*ISMISPS 증서 선박연결*/
+		SELECT  SHP.CERT_CODE    AS certCode
+               ,SHP.SHIP_NO      AS shipNo
+               ,SHP.SHIP_KRNAME  AS shipKrname
+               ,SHP.SHIP_ENNAME  AS shipEnname
+               ,SHP.OWNER_KR     AS ownerKr
+               ,SHP.OWNER_EN     AS ownerEn
+               ,SHP.CALLSIGN     AS callsign
+               ,SHP.IMO_NO       AS imoNo
+               ,SHP.COM_ID       AS comId
+               ,SHP.COM_SAFE_ID  AS comSafeId
+               ,SHP.SHIP_PORT    AS shipPort
+               ,SHP.SHIP_WEIGHT  AS shipWeight
+               ,SHP.ORG_CODE     AS orgCode
+               ,SHP.SHIP_KIND    AS shipKind
+               ,SHP.SHIP_TYPE    AS shipType
+               ,SHP.MF_USER      AS mfUser
+               ,TO_CHAR(SHP.MF_DATE,'YYYYMMDDHH24MISS')      AS mfDate
+               ,SHP.GTON         AS gton
+               ,SHP.OLD_IMO_NO   AS oldImoNo
+               ,SHP.B_SHIP_NO    AS bShipNo
+               ,SHP.B_SHIP_NM    AS bShipNm
+               ,SHP.B_SHIP_YN    AS bShipYn
+               ,SHP.B_GTON       AS bGton
+		  FROM GMT_CERT_MASTER MST
+		      ,GMT_CERT_SHIP SHP
+		 WHERE MST.CERT_CODE 		= SHP.CERT_CODE
+		   AND MST.CERT_CODE 		= #{certCode}
+
+	</select>
+
+	<select id="selectOuterCertShip" resultType="com.vecs.domain.CertShipDTO">
+		/*ISMISPS 증서 선박연결*/
+		 SELECT CRT.CERT_CODE
+		       ,SHP.SHIP_NO
+		       ,SHP.SHIP_KRNAME
+		       ,SHP.SHIP_ENNAME
+		       ,SHP.OWNER_KR
+		       ,SHP.OWNER_EN
+		       ,SHP.CALLSIGN
+		       ,SHP.IMO_NO
+		       ,DECODE(SHP.COM_ID,'',SHP.COM_SAFE_ID,SHP.COM_ID) COM_ID
+		       ,SHP.COM_SAFE_ID
+		       ,SHP.SHIP_PORT
+		       ,SHP.SHIP_WEIGHT
+		       ,SHP.ORG_CODE
+		       ,SHP.SHIP_KIND
+		       ,SHP.SHIP_TYPE
+		       ,SHP.MF_USER
+		       ,TO_CHAR(SHP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		       ,SHP.GTON
+		       ,SHP.OLD_IMO_NO
+		       ,SHP.B_SHIP_NO
+		       ,SHP.B_SHIP_NM
+		       ,SHP.B_SHIP_YN
+		       ,SHP.B_GTON
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP CS
+		       ,GMT_OUTER_SHIP_MASTER SHP
+		  WHERE CRT.CERT_CODE = CS.CERT_CODE(+)
+		    AND CS.SHIP_NO = SHP.SHIP_NO(+)
+            AND CRT.CERT_CODE = #{certCode}
+
+	</select>
+
+	<select id="extraSelectCertShip" resultType="com.vecs.domain.CertShipDTO">
+		/*ISMISPS 증서 선박연결*/
+		 SELECT CRT.CERT_CODE
+		       ,SHP.SHIP_NO
+		       ,SHP.SHIP_KRNAME
+		       ,SHP.SHIP_ENNAME
+		       ,SHP.OWNER_KR
+		       ,SHP.OWNER_EN
+		       ,SHP.CALLSIGN
+		       ,SHP.IMO_NO
+		       ,DECODE(SHP.COM_ID,'',SHP.COM_SAFE_ID,SHP.COM_ID) COM_ID
+		       ,SHP.COM_SAFE_ID
+		       ,SHP.SHIP_PORT
+		       ,SHP.SHIP_WEIGHT
+		       ,SHP.ORG_CODE
+		       ,SHP.SHIP_KIND
+		       ,SHP.SHIP_TYPE
+		       ,SHP.MF_USER
+		       ,TO_CHAR(SHP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		       ,SHP.GTON
+		       ,SHP.OLD_IMO_NO
+		       ,SHP.B_SHIP_NO
+		       ,SHP.B_SHIP_NM
+		       ,SHP.B_SHIP_YN
+		       ,SHP.B_GTON
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP CS
+		       ,GMT_OUTER_SHIP_MASTER SHP
+		  WHERE CRT.CERT_CODE = CS.CERT_CODE(+)
+		    AND CS.SHIP_NO = SHP.SHIP_NO(+)
+            AND CS.CERT_CODE = #{certCode}
+            AND CRT.CERT_CODE <![CDATA[ < ]]> #{certCode}
+            AND CRT.CERT_NO = #{certNo}
+
+	</select>
+
+	<select id="selectCertShipList" resultType="com.vecs.domain.CertShipDTO">
+		/*ISMISPS 증서 선박연결*/
+		 SELECT SHP.CERT_CODE
+		       ,SHP.SHIP_NO
+		       ,SHP.SHIP_KRNAME
+		       ,SHP.SHIP_ENNAME
+		       ,SHP.OWNER_KR
+		       ,SHP.OWNER_EN
+		       ,SHP.CALLSIGN
+		       ,SHP.IMO_NO
+		       ,DECODE(SHP.COM_ID,'',SHP.COM_SAFE_ID,SHP.COM_ID) COM_ID
+		       ,SHP.COM_SAFE_ID
+		       ,SHP.SHIP_PORT
+		       ,SHP.SHIP_WEIGHT
+		       ,SHP.ORG_CODE
+		       ,SHP.SHIP_KIND
+		       ,SHP.SHIP_TYPE
+		       ,SHP.MF_USER
+		       ,TO_CHAR(SHP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+		       ,SHP.GTON
+		       ,SHP.OLD_IMO_NO
+		       ,SHP.B_SHIP_NO
+		       ,SHP.B_SHIP_NM
+		       ,SHP.B_SHIP_YN
+		       ,SHP.B_GTON
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP SHP
+		  WHERE CRT.CERT_CODE = SHP.CERT_CODE
+		    AND CRT.CERT_NO = #{certNo}
+		    AND CRT.CERT_CODE <![CDATA[ <= ]]> #{certCode}
+          ORDER BY CRT.CERT_CODE
+	</select>
+
+	<select id="selectCmpMaster" resultType="com.vecs.domain.CmpMasterDTO">
+		/*ISMISPS 선사마스터*/
+	     SELECT CMP.COM_ID
+	   		   ,CMP.COM_KIND
+	   		   ,CMP.ORG_CODE
+	   		   ,CMP.IMO_NO
+	   		   ,CMP.COM_KRNAME
+	   		   ,CMP.COM_ENNAME
+	   		   ,CMP.BUSINESS_NO
+	   		   ,CMP.OWNER
+	   		   ,CMP.COM_TEL
+	   		   ,CMP.COM_FAX
+	   		   ,CMP.DP_NAME
+	   		   ,CMP.DP_PHONE
+	   		   ,CMP.DP_EMAIL
+	   		   ,CMP.ZIPCODE
+	   		   ,CMP.ADDR_KR
+	   		   ,CMP.ADDR_EN
+	   		   ,CMP.COM_SHIP
+	   		   ,CMP.COM_CSO1
+	   		   ,CMP.COM_CSO2
+	   		   ,CMP.COM_GICOMS
+	   		   ,CMP.COM_SSAS
+	   		   ,CMP.SAFE_CERT_CODE
+	   		   ,CMP.SAFE_REG_COND
+	   		   ,TO_CHAR(CMP.SAFE_REG_DATE,'YYYYMMDDHH24MISS') SAFE_REG_DATE
+	   		   ,CMP.EX_FLAG
+	   		   ,CMP.EX_TYPE
+	   		   ,TO_CHAR(CMP.EX_DATE,'YYYYMMDDHH24MISS') EX_DATE
+	   		   ,CMP.EX_ETC
+	   		   ,CMP.MF_USER
+	   		   ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+	   		   ,CMP.OWNER_REGISTRATION_NO
+	   		   ,CMP.SM_SEQ
+	   		   ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+	   		   ,CMP.COM_SECURITY
+	   	   FROM GMT_CERT_MASTER MST
+	   	       ,GMT_CERT_SHIP SHP
+	   		   ,GMT_COMPANY_MASTER CMP
+	   	  WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+	   	    AND SHP.COM_SAFE_ID = CMP.COM_ID(+)
+		    AND MST.CERT_CODE   = #{certCode}
+
+	</select>
+	<select id="selectCmpMasterList" resultType="com.vecs.domain.CmpMasterDTO">
+		/*ISMISPS 선사마스터*/
+	     SELECT CMP.COM_ID
+	   		   ,CMP.COM_KIND
+	   		   ,CMP.ORG_CODE
+	   		   ,CMP.IMO_NO
+	   		   ,CMP.COM_KRNAME
+	   		   ,CMP.COM_ENNAME
+	   		   ,CMP.BUSINESS_NO
+	   		   ,CMP.OWNER
+	   		   ,CMP.COM_TEL
+	   		   ,CMP.COM_FAX
+	   		   ,CMP.DP_NAME
+	   		   ,CMP.DP_PHONE
+	   		   ,CMP.DP_EMAIL
+	   		   ,CMP.ZIPCODE
+	   		   ,CMP.ADDR_KR
+	   		   ,CMP.ADDR_EN
+	   		   ,CMP.COM_SHIP
+	   		   ,CMP.COM_CSO1
+	   		   ,CMP.COM_CSO2
+	   		   ,CMP.COM_GICOMS
+	   		   ,CMP.COM_SSAS
+	   		   ,CMP.SAFE_CERT_CODE
+	   		   ,CMP.SAFE_REG_COND
+	   		   ,TO_CHAR(CMP.SAFE_REG_DATE,'YYYYMMDDHH24MISS') SAFE_REG_DATE
+	   		   ,CMP.EX_FLAG
+	   		   ,CMP.EX_TYPE
+	   		   ,TO_CHAR(CMP.EX_DATE,'YYYYMMDDHH24MISS') EX_DATE
+	   		   ,CMP.EX_ETC
+	   		   ,CMP.MF_USER
+	   		   ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+	   		   ,CMP.OWNER_REGISTRATION_NO
+	   		   ,CMP.SM_SEQ
+	   		   ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+	   		   ,CMP.COM_SECURITY
+	   	   FROM GMT_CERT_MASTER MST
+	   	       ,GMT_CERT_SHIP SHP
+	   		   ,GMT_COMPANY_MASTER CMP
+	   	  WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+	   	    AND SHP.COM_SAFE_ID = CMP.COM_ID(+)
+		    AND MST.CERT_NO   	= #{certNo}
+		    AND MST.CERT_CODE <![CDATA[ <= ]]> #{certCode}
+          ORDER BY MST.CERT_CODE
+
+	</select>
+
+	<select id="selectOuterCmpMaster" resultType="com.vecs.domain.CmpMasterDTO">
+		/*ISMISPS 선사마스터*/
+	     SELECT CMP.COM_ID
+	   		   ,CMP.COM_KIND
+	   		   ,CMP.ORG_CODE
+	   		   ,CMP.IMO_NO
+	   		   ,CMP.COM_KRNAME
+	   		   ,CMP.COM_ENNAME
+	   		   ,CMP.BUSINESS_NO
+	   		   ,CMP.OWNER
+	   		   ,CMP.COM_TEL
+	   		   ,CMP.COM_FAX
+	   		   ,CMP.DP_NAME
+	   		   ,CMP.DP_PHONE
+	   		   ,CMP.DP_EMAIL
+	   		   ,CMP.ZIPCODE
+	   		   ,CMP.ADDR_KR
+	   		   ,CMP.ADDR_EN
+	   		   ,CMP.COM_SHIP
+	   		   ,CMP.COM_CSO1
+	   		   ,CMP.COM_CSO2
+	   		   ,CMP.COM_GICOMS
+	   		   ,CMP.COM_SSAS
+	   		   ,CMP.SAFE_CERT_CODE
+	   		   ,CMP.SAFE_REG_COND
+	   		   ,TO_CHAR(CMP.SAFE_REG_DATE,'YYYYMMDDHH24MISS') SAFE_REG_DATE
+	   		   ,CMP.EX_FLAG
+	   		   ,CMP.EX_TYPE
+	   		   ,TO_CHAR(CMP.EX_DATE,'YYYYMMDDHH24MISS') EX_DATE
+	   		   ,CMP.EX_ETC
+	   		   ,CMP.MF_USER
+	   		   ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+	   		   ,CMP.OWNER_REGISTRATION_NO
+	   		   ,CMP.SM_SEQ
+	   		   ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+	   		   ,CMP.COM_SECURITY
+	   	   FROM GMT_CERT_MASTER MST
+	   	       ,GMT_CERT_SHIP SHP
+	   		   ,GMT_OUTER_COMPANY_MASTER CMP
+	   	  WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+	   	    AND SHP.COM_SAFE_ID = CMP.COM_ID(+)
+		    AND MST.CERT_CODE   = #{certCode}
+
+	</select>
+
+
+	<select id="extraSelectOuterCmpMaster" resultType="com.vecs.domain.CmpMasterDTO">
+		/*ISMISPS 선사마스터*/
+	     SELECT CMP.COM_ID
+	   		   ,CMP.COM_KIND
+	   		   ,CMP.ORG_CODE
+	   		   ,CMP.IMO_NO
+	   		   ,CMP.COM_KRNAME
+	   		   ,CMP.COM_ENNAME
+	   		   ,CMP.BUSINESS_NO
+	   		   ,CMP.OWNER
+	   		   ,CMP.COM_TEL
+	   		   ,CMP.COM_FAX
+	   		   ,CMP.DP_NAME
+	   		   ,CMP.DP_PHONE
+	   		   ,CMP.DP_EMAIL
+	   		   ,CMP.ZIPCODE
+	   		   ,CMP.ADDR_KR
+	   		   ,CMP.ADDR_EN
+	   		   ,CMP.COM_SHIP
+	   		   ,CMP.COM_CSO1
+	   		   ,CMP.COM_CSO2
+	   		   ,CMP.COM_GICOMS
+	   		   ,CMP.COM_SSAS
+	   		   ,CMP.SAFE_CERT_CODE
+	   		   ,CMP.SAFE_REG_COND
+	   		   ,TO_CHAR(CMP.SAFE_REG_DATE,'YYYYMMDDHH24MISS') SAFE_REG_DATE
+	   		   ,CMP.EX_FLAG
+	   		   ,CMP.EX_TYPE
+	   		   ,TO_CHAR(CMP.EX_DATE,'YYYYMMDDHH24MISS') EX_DATE
+	   		   ,CMP.EX_ETC
+	   		   ,CMP.MF_USER
+	   		   ,TO_CHAR(CMP.MF_DATE,'YYYYMMDDHH24MISS') MF_DATE
+	   		   ,CMP.OWNER_REGISTRATION_NO
+	   		   ,CMP.SM_SEQ
+	   		   ,TO_CHAR(CMP.COM_INSDATE,'YYYYMMDDHH24MISS') COM_INSDATE
+	   		   ,CMP.COM_SECURITY
+	   	   FROM GMT_CERT_MASTER MST
+	   	       ,GMT_CERT_SHIP SHP
+	   		   ,GMT_OUTER_COMPANY_MASTER CMP
+	   	  WHERE MST.CERT_CODE 	= SHP.CERT_CODE
+	   	    AND SHP.COM_SAFE_ID = CMP.COM_ID(+)
+		    AND MST.CERT_NO   = #{certNo}
+		    AND MST.CERT_CODE <![CDATA[ < ]]> #{certCode}
+       ORDER BY MST.CERT_CODE
+
+	</select>
+
+
+	<select id="selectCertInternationalMaster" resultType="com.vecs.domain.CertInternationalMasterDTO">
+		/*국제보안증서 2,3,4페이지 추가정보 조회*/
+
+	   SELECT MST.CERT_CODE
+			 ,INT.INT_PLACE
+			 ,INT.INT_INSPORT
+			 ,INT.INT_DATE
+			 ,INT.ADD1_PLACE
+			 ,INT.ADD1_INSPORT
+			 ,INT.ADD1_DATE
+			 ,INT.ADD2_PLACE
+			 ,INT.ADD2_INSPORT
+			 ,INT.ADD2_DATE
+			 ,INT.ADD3_PLACE
+			 ,INT.ADD3_INSPORT
+			 ,INT.ADD3_DATE
+			 ,INT.ACC_PLACE
+			 ,INT.ACC_INSPORT
+			 ,INT.ACC_DATE
+			 ,INT.EXT_FIVE_PLACE
+			 ,INT.EXT_FIVE_INSPORT
+			 ,INT.EXT_FIVE_VALID_DATE
+			 ,INT.EXT_FIVE_DATE
+			 ,INT.REN_PLACE
+			 ,INT.REN_INSPORT
+			 ,INT.REN_VALID_DATE
+			 ,INT.REN_DATE
+			 ,INT.EXT_UNTIL_PLACE
+			 ,INT.EXT_UNTIL_INSPORT
+			 ,INT.EXT_UNTIL_VALID_DATE
+			 ,INT.EXT_UNTIL_DATE
+			 ,INT.EXP_PLACE
+			 ,INT.EXP_INSPORT
+			 ,INT.EXP_VALID_DATE
+			 ,INT.EXP_DATE
+			 ,INT.INT_INSSU_OFFICE
+			 ,INT.ADD1_INSSU_OFFICE
+			 ,INT.ADD2_INSSU_OFFICE
+			 ,INT.ADD3_INSSU_OFFICE
+			 ,INT.ACC_INSSU_OFFICE
+			 ,INT.EXT_FIVE_INSSU_OFFICE
+			 ,INT.REN_INSSU_OFFICE
+			 ,INT.EXT_UNTIL_INSSU_OFFICE
+			 ,INT.EXP_INSSU_OFFICE
+			 ,INT.INT_OVERSEAS_PORT
+			 ,INT.ADD1_OVERSEAS_PORT
+			 ,INT.ADD2_OVERSEAS_PORT
+			 ,INT.ADD3_OVERSEAS_PORT
+			 ,INT.INT_INSPECTOR
+			 ,INT.ADD1_INSPECTOR
+			 ,INT.ADD2_INSPECTOR
+			 ,INT.ADD3_INSPECTOR
+			 ,INT.ACC_INSPECTOR
+			 ,INT.EXT_INSPECTOR
+			 ,INT.REN_INSPECTOR
+			 ,INT.EXTUNTIL_INSPECTOR
+			 ,INT.EXP_INSPECTOR
+	     FROM GMT_CERT_MASTER MST
+	         ,GMT_CERT_INTERNATIONAL INT
+	    WHERE MST.CERT_CODE = INT.CERT_CODE(+)
+	      AND MST.CERT_CODE = #{certCode}
+
+	</select>
+
+	<select id="extraSelectCertInternationalMaster" resultType="com.vecs.domain.CertInternationalMasterDTO">
+		/*국제보안증서 2,3,4페이지 추가정보 조회*/
+
+	   SELECT MST.CERT_CODE
+			 ,INT.INT_PLACE
+			 ,INT.INT_INSPORT
+			 ,INT.INT_DATE
+			 ,INT.ADD1_PLACE
+			 ,INT.ADD1_INSPORT
+			 ,INT.ADD1_DATE
+			 ,INT.ADD2_PLACE
+			 ,INT.ADD2_INSPORT
+			 ,INT.ADD2_DATE
+			 ,INT.ADD3_PLACE
+			 ,INT.ADD3_INSPORT
+			 ,INT.ADD3_DATE
+			 ,INT.ACC_PLACE
+			 ,INT.ACC_INSPORT
+			 ,INT.ACC_DATE
+			 ,INT.EXT_FIVE_PLACE
+			 ,INT.EXT_FIVE_INSPORT
+			 ,INT.EXT_FIVE_VALID_DATE
+			 ,INT.EXT_FIVE_DATE
+			 ,INT.REN_PLACE
+			 ,INT.REN_INSPORT
+			 ,INT.REN_VALID_DATE
+			 ,INT.REN_DATE
+			 ,INT.EXT_UNTIL_PLACE
+			 ,INT.EXT_UNTIL_INSPORT
+			 ,INT.EXT_UNTIL_VALID_DATE
+			 ,INT.EXT_UNTIL_DATE
+			 ,INT.EXP_PLACE
+			 ,INT.EXP_INSPORT
+			 ,INT.EXP_VALID_DATE
+			 ,INT.EXP_DATE
+			 ,INT.INT_INSSU_OFFICE
+			 ,INT.ADD1_INSSU_OFFICE
+			 ,INT.ADD2_INSSU_OFFICE
+			 ,INT.ADD3_INSSU_OFFICE
+			 ,INT.ACC_INSSU_OFFICE
+			 ,INT.EXT_FIVE_INSSU_OFFICE
+			 ,INT.REN_INSSU_OFFICE
+			 ,INT.EXT_UNTIL_INSSU_OFFICE
+			 ,INT.EXP_INSSU_OFFICE
+			 ,INT.INT_OVERSEAS_PORT
+			 ,INT.ADD1_OVERSEAS_PORT
+			 ,INT.ADD2_OVERSEAS_PORT
+			 ,INT.ADD3_OVERSEAS_PORT
+			 ,INT.INT_INSPECTOR
+			 ,INT.ADD1_INSPECTOR
+			 ,INT.ADD2_INSPECTOR
+			 ,INT.ADD3_INSPECTOR
+			 ,INT.ACC_INSPECTOR
+			 ,INT.EXT_INSPECTOR
+			 ,INT.REN_INSPECTOR
+			 ,INT.EXTUNTIL_INSPECTOR
+			 ,INT.EXP_INSPECTOR
+	     FROM GMT_CERT_MASTER MST
+	         ,GMT_CERT_INTERNATIONAL INT
+	    WHERE MST.CERT_CODE = INT.CERT_CODE(+)
+	      AND MST.CERT_NO = #{certNo}
+	      AND MST.CERT_CODE <![CDATA[ < ]]> #{certCode}
+ 	 ORDER BY MST.CERT_CODE
+
+	</select>
+
+	<select id="selectGmtCompanyMaster" resultType="com.vecs.domain.CmpMasterDTO">
+
+		SELECT A.COM_ID
+		      ,A.COM_KIND
+		      ,A.ORG_CODE
+		      ,A.IMO_NO
+		      ,A.COM_KRNAME
+		      ,A.COM_ENNAME
+		      ,A.BUSINESS_NO
+		      ,A.OWNER
+		      ,A.COM_TEL
+		      ,A.COM_FAX
+		      ,A.DP_NAME
+		      ,A.DP_PHONE
+		      ,A.DP_EMAIL
+		      ,A.ZIPCODE
+		      ,A.ADDR_KR
+		      ,A.ADDR_EN
+		      ,A.COM_SHIP
+		      ,A.COM_CSO1
+		      ,A.COM_CSO2
+		      ,A.COM_GICOMS
+		      ,A.COM_SSAS
+		      ,A.SAFE_CERT_CODE
+		      ,A.SAFE_REG_COND
+		      ,A.SAFE_REG_DATE
+		      ,A.EX_FLAG
+		      ,A.EX_TYPE
+		      ,A.EX_DATE
+		      ,A.EX_ETC
+		      ,A.MF_USER
+		      ,A.MF_DATE
+		      ,A.OWNER_REGISTRATION_NO
+		      ,A.SM_SEQ
+		      ,A.COM_INSDATE
+		      ,A.COM_SECURITY
+		      ,PNT.CHARGE_SEQ
+		  FROM GMT_OUTER_COMPANY_MASTER A
+              ,GMT_OUTER_SHIP_MASTER B
+              ,GMT_ISPS_CSR C
+              ,GMT_CERT_DOC_PRINT PNT
+         WHERE A.COM_ID  = B.COM_SAFE_ID
+           AND B.SHIP_NO = C.SHIP_NO
+           AND C.CSR_ID   = PNT.CERT_CODE(+)
+           AND C.CSR_ID  = #{certCode}
+
+	</select>
+
+	<select id="selectGmtIspsCsr" resultType="com.vecs.domain.CsrDTO">
+
+		SELECT  CSR_ID
+		       ,CSR_NO
+		       ,SHIP_NO
+		       ,IMO_NO
+		       ,CSR_DATE
+		       ,CSR_STATE
+		       ,CSR_REG_DATE
+		       ,CSR_OWNER
+		       ,CSR_OWNER_IMO
+		       ,CSR_OWNER_ADDR
+		       ,CSR_BARE_COM
+		       ,CSR_BARE_COM_ADDR
+		       ,CSR_CLASS
+		       ,CSR_DOC
+		       ,CSR_DOC2
+		       ,CSR_SMC
+		       ,CSR_SMC2
+		       ,CSR_ISSC
+		       ,CSR_ISSC2
+		       ,EX_DATE
+		       ,CSR_REISSUE
+		       ,CSR_ETC
+		       ,CSR_ISSUE_OFFICE
+		       ,CSR_ISSUE_DATE
+		       ,CSR_AUTHOR
+		       ,MF_USER
+		       ,MF_DATE
+		       ,CSR_MAN
+		       ,CSR_REISSUE_ETC
+		       ,CSR_ISSUE_PLACE
+		       ,SHIP_ENNAME
+		       ,SHIP_PORT
+		       ,COM_ENNAME
+		       ,ADDR_EN
+		       ,COM_IMO_NO
+		       ,ADDR_EN2
+		       ,DOC_INPUT_CHANGE
+		       ,CSR_DOC_CUSTOM
+		       ,DOC2_INPUT_CHANGE
+		       ,CSR_DOC2_CUSTOM
+		       ,SMC_INPUT_CHANGE
+		       ,CSR_SMC_CUSTOM
+		       ,SMC2_INPUT_CHANGE
+		       ,CSR_SMC2_CUSTOM
+		       ,ISSC_INPUT_CHANGE
+		       ,CSR_ISSC_CUSTOM
+		       ,ISSC2_INPUT_CHANGE
+		       ,CSR_ISSC2_CUSTOM
+		  FROM GMT_ISPS_CSR
+		 WHERE CSR_ID =  #{certCode}
+
+	</select>
+
+	<select id="selectGmtShipMaster" resultType="com.vecs.domain.CertShipDTO">
+
+		SELECT A.SHIP_NO,
+		       A.SHIP_KRNAME,
+		       A.SHIP_ENNAME,
+		       A.OWNER_KR,
+		       A.OWNER_EN,
+		       A.CALLSIGN,
+		       A.IMO_NO,
+		       A.COM_ID,
+		       A.COM_SAFE_ID,
+		       A.SHIP_PORT,
+		       A.SHIP_WEIGHT,
+		       A.ORG_CODE,
+		       A.SHIP_KIND,
+		       A.SHIP_TYPE,
+		       A.GICOMS_SEQ,
+		       A.SSAS_SEQ,
+		       A.EX_FLAG,
+		       A.EX_TYPE,
+		       A.EX_DATE,
+		       A.EX_ETC,
+		       A.EX_FLAG_ISPS,
+		       A.EX_TYPE_ISPS,
+		       A.EX_DATE_ISPS,
+		       A.EX_ETC_ISPS,
+		       A.MF_USER,
+		       A.MF_DATE,
+		       A.PERMIT_ORG,
+		       A.PERMIT_MAN,
+		       A.PERMIT_DATE,
+		       A.SSAS_FLAG,
+		       A.SSAS_DATE,
+		       A.GTON,
+		       A.OLD_IMO_NO,
+		       A.B_SHIP_NO,
+		       A.B_SHIP_NM,
+		       A.B_SHIP_YN,
+		       A.COMPANY_NAME,
+		       A.B_GTON,
+		       A.SAILING_AREA,
+		       A.DP_ID,
+		       A.SM_ID,
+		       A.SHIP_OWNER,
+		       A.SAILING_GUBN
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP CS
+		       ,GMT_SHIP_MASTER A
+		  WHERE CRT.CERT_CODE = CS.CERT_CODE(+)
+		    AND CS.SHIP_NO = A.SHIP_NO(+)
+            AND CRT.CERT_CODE = #{certCode}
+	</select>
+
+	<select id="selectGmtOuterShipMaster" resultType="com.vecs.domain.CertShipDTO">
+
+		SELECT A.SHIP_NO,
+		       A.SHIP_KRNAME,
+		       A.SHIP_ENNAME,
+		       A.OWNER_KR,
+		       A.OWNER_EN,
+		       A.CALLSIGN,
+		       A.IMO_NO,
+		       A.COM_ID,
+		       A.COM_SAFE_ID,
+		       A.SHIP_PORT,
+		       A.SHIP_WEIGHT,
+		       A.ORG_CODE,
+		       A.SHIP_KIND,
+		       A.SHIP_TYPE,
+		       A.GICOMS_SEQ,
+		       A.SSAS_SEQ,
+		       A.EX_FLAG,
+		       A.EX_TYPE,
+		       A.EX_DATE,
+		       A.EX_ETC,
+		       A.EX_FLAG_ISPS,
+		       A.EX_TYPE_ISPS,
+		       A.EX_DATE_ISPS,
+		       A.EX_ETC_ISPS,
+		       A.MF_USER,
+		       A.MF_DATE,
+		       A.PERMIT_ORG,
+		       A.PERMIT_MAN,
+		       A.PERMIT_DATE,
+		       A.SSAS_FLAG,
+		       A.SSAS_DATE,
+		       A.GTON,
+		       A.OLD_IMO_NO,
+		       A.B_SHIP_NO,
+		       A.B_SHIP_NM,
+		       A.B_SHIP_YN,
+		       A.COMPANY_NAME,
+		       A.B_GTON,
+		       A.SAILING_AREA,
+		       A.DP_ID,
+		       A.SM_ID,
+		       A.SHIP_OWNER,
+		       A.SAILING_GUBN
+		   FROM GMT_CERT_MASTER CRT
+		       ,GMT_CERT_SHIP CS
+		       ,GMT_OUTER_SHIP_MASTER A
+		  WHERE CRT.CERT_CODE = CS.CERT_CODE(+)
+		    AND CS.SHIP_NO = A.SHIP_NO(+)
+            AND CRT.CERT_CODE = #{certCode}
+	</select>
+
+	<select id="selectGmtOuterShipMasterCsr" resultType="com.vecs.domain.CertShipDTO">
+
+		SELECT A.SHIP_NO,
+		       A.SHIP_KRNAME,
+		       A.SHIP_ENNAME,
+		       A.OWNER_KR,
+		       A.OWNER_EN,
+		       A.CALLSIGN,
+		       A.IMO_NO,
+		       A.COM_ID,
+		       A.COM_SAFE_ID,
+		       A.SHIP_PORT,
+		       A.SHIP_WEIGHT,
+		       A.ORG_CODE,
+		       A.SHIP_KIND,
+		       A.SHIP_TYPE,
+		       A.GICOMS_SEQ,
+		       A.SSAS_SEQ,
+		       A.EX_FLAG,
+		       A.EX_TYPE,
+		       A.EX_DATE,
+		       A.EX_ETC,
+		       A.EX_FLAG_ISPS,
+		       A.EX_TYPE_ISPS,
+		       A.EX_DATE_ISPS,
+		       A.EX_ETC_ISPS,
+		       A.MF_USER,
+		       A.MF_DATE,
+		       A.PERMIT_ORG,
+		       A.PERMIT_MAN,
+		       A.PERMIT_DATE,
+		       A.SSAS_FLAG,
+		       A.SSAS_DATE,
+		       A.GTON,
+		       A.OLD_IMO_NO,
+		       A.B_SHIP_NO,
+		       A.B_SHIP_NM,
+		       A.B_SHIP_YN,
+		       A.COMPANY_NAME,
+		       A.B_GTON,
+		       A.SAILING_AREA,
+		       A.DP_ID,
+		       A.SM_ID,
+		       A.SHIP_OWNER,
+		       A.SAILING_GUBN,
+		       PNT.CHARGE_SEQ
+		  FROM GMT_OUTER_SHIP_MASTER A
+		      ,GMT_ISPS_CSR C
+              ,GMT_CERT_DOC_PRINT PNT
+		 WHERE C.SHIP_NO = A.SHIP_NO
+           AND C.CSR_ID   = PNT.CERT_CODE(+)
+		   AND C.CSR_ID = #{certCode}
+
+	</select>
+
+	<select id="selectMmsContentsInfoSeq" resultType="com.vecs.domain.MmsContentsInfoDTO">
+		/* CERT MMS_CONTENTS_INFO_SEQ */
+	     SELECT GMTTRS.MMS_CONTENTS_INFO_SEQ.NEXTVAL contSeq
+	   	   FROM DUAL
+	</select>
+
+	<select id="selectNrmsgSeq" resultType="com.vecs.domain.MmsContentsInfoDTO">
+		/* CERT MMS_CONTENTS_INFO_SEQ */
+	     SELECT GMTTRS.NRMSG_DATA_SEQ.NEXTVAL contSeq
+	   	   FROM DUAL
+	</select>
+
+	<insert id="insertMms" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+
+		  INSERT
+			INTO GMTTRS.MMS_CONTENTS_INFO
+			                    (
+								  CONT_SEQ
+								 ,FILE_CNT
+								 ,BUILD_YN
+								 ,MMS_BODY
+								 ,MMS_SUBJECT
+								 ,FILE_TYPE1
+								 ,FILE_TYPE2
+								 ,FILE_TYPE3
+								 ,FILE_TYPE4
+								 ,FILE_TYPE5
+								 ,FILE_NAME1
+								 ,FILE_NAME2
+								 ,FILE_NAME3
+								 ,FILE_NAME4
+								 ,FILE_NAME5
+								 ,SERVICE_DEP1
+								 ,SERVICE_DEP2
+								 ,SERVICE_DEP3
+								 ,SERVICE_DEP4
+								 ,SERVICE_DEP5
+								 )
+							VALUES
+								(
+								  #{contSeq}
+								 ,#{fileCnt}
+								 ,#{buildYn}
+								 ,#{mmsBody}
+								 ,#{mmsSubject}
+								 ,#{fileType1}
+								 ,#{fileType2}
+								 ,#{fileType3}
+								 ,#{fileType4}
+								 ,#{fileType5}
+								 ,#{fileName1}
+								 ,#{fileName2}
+								 ,#{fileName3}
+								 ,#{fileName4}
+								 ,#{fileName5}
+								 ,#{serviceDep1}
+								 ,#{serviceDep2}
+								 ,#{serviceDep3}
+								 ,#{serviceDep4}
+								 ,#{serviceDep5}
+								)
+
+	</insert>
+
+	<insert id="insertMsg" parameterType="com.vecs.domain.MmsContentsInfoDTO">
+		  INSERT
+			INTO GMTTRS.NRMSG_DATA
+             (
+                 MSG_KEY
+			    ,PHONE
+			    ,CALLBACK
+			    ,IDENTIFIER
+			    ,MSG_TYPE_1
+			    ,CONTENTS_TYPE_1
+			    ,XMS_SUBJECT
+			    ,XMS_TEXT
+			    ,SYS_ID
+				 )
+			VALUES
+				(
+				  #{contSeq}
+				 ,#{callTo}
+				 ,#{callFrom}
+				 ,''
+				 ,'MMS'
+				 ,'LMS'
+				 ,#{mmsSubject}
+				 ,#{mmsBody}
+				 ,'VECS'
+				)
+
+	</insert>
+
+	<select id="selectGmtSealList" resultType="com.vecs.domain.GmtSealInfoDTO">
+
+	/* 직인정보 GicomsMapper.selectGmtSealList */
+		SELECT CASE
+		            WHEN PRT_AG_CD = '020' THEN '1'
+					WHEN PRT_AG_CD = '030' THEN '2'
+					WHEN PRT_AG_CD = '620' THEN '3'
+					WHEN PRT_AG_CD = '810' THEN '4'
+					WHEN PRT_AG_CD = '820' THEN '5'
+					WHEN PRT_AG_CD = '200' THEN '6'
+					WHEN PRT_AG_CD = '500' THEN '7'
+					WHEN PRT_AG_CD = '610' THEN '8'
+					WHEN PRT_AG_CD = '700' THEN '9'
+					WHEN PRT_AG_CD = '031' THEN '10'
+					WHEN PRT_AG_CD = '300' THEN '11'
+		       END sealId
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN 'ABS'
+					WHEN PRT_AG_CD = '030' THEN 'AIC'
+					WHEN PRT_AG_CD = '620' THEN 'AYS'
+					WHEN PRT_AG_CD = '810' THEN 'AMS'
+					WHEN PRT_AG_CD = '820' THEN 'AUS'
+					WHEN PRT_AG_CD = '200' THEN 'ADH'
+					WHEN PRT_AG_CD = '500' THEN 'AKS'
+					WHEN PRT_AG_CD = '610' THEN 'AMP'
+					WHEN PRT_AG_CD = '700' THEN 'APH'
+					WHEN PRT_AG_CD = '031' THEN 'APT'
+					WHEN PRT_AG_CD = '300' THEN 'ADS'
+		       END orgCode
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN '부산지방해양수산청(2018-05-28)'
+					WHEN PRT_AG_CD = '030' THEN '인천지방해양수산청(2018-05-28)'
+					WHEN PRT_AG_CD = '620' THEN '여수지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '810' THEN '마산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '820' THEN '울산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '200' THEN '동해지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '500' THEN '군산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '610' THEN '목포지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '700' THEN '포항지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '031' THEN '평택지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '300' THEN '대산지방해양수산청(2018-10-23)'
+		       END sealName
+		      ,TO_CHAR(SYSDATE,'YYYYMMDD') useStartDt
+		      ,'' useEndDt
+		      ,SEAL_IMAGE sealImage
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN '1527510174640_BUSAN.png'
+					WHEN PRT_AG_CD = '030' THEN '1540278823286_INCHEON.png'
+					WHEN PRT_AG_CD = '620' THEN '1540279035163_YEOSU.png'
+					WHEN PRT_AG_CD = '810' THEN '1540279048964_MASAN.png'
+					WHEN PRT_AG_CD = '820' THEN '1540279056117_ULSAN.png'
+					WHEN PRT_AG_CD = '200' THEN '1540279067213_DONGHAE.png'
+					WHEN PRT_AG_CD = '500' THEN '1540279075162_KUNSAN.png'
+					WHEN PRT_AG_CD = '610' THEN '1540279082395_MOKPO.png'
+					WHEN PRT_AG_CD = '700' THEN '1540279090297_POHANG.png'
+					WHEN PRT_AG_CD = '031' THEN '1540279109258_PYEONGTAEK.png'
+					WHEN PRT_AG_CD = '300' THEN '1540279119286_DAESAN.png'
+		       END imageFileNm
+		      ,'system' insertUser
+		      ,'system' updateUser
+		      ,'Y' useYn
+		      ,'OCSL' osclSignCode
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN '/stamp/BS_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '030' THEN '/stamp/IC_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '620' THEN '/stamp/YS_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '810' THEN '/stamp/MS_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '820' THEN '/stamp/US_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '200' THEN '/stamp/DH_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '500' THEN '/stamp/KS_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '610' THEN '/stamp/MP_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '700' THEN '/stamp/PH_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '031' THEN '/stamp/PT_SEAL_IMAGE.jpg'
+					WHEN PRT_AG_CD = '300' THEN '/stamp/DS_SEAL_IMAGE.jpg'
+		       END filePath
+		      ,'SEAL' sealGubun
+		  FROM PORT_MIS.MBBS_ORG
+		 WHERE PRT_AG_CD IN ('020','030','620','810','820','200','500','610','700','031','300')
+		   AND IF_STATUS = 'N'
+
+	</select>
+
+	<select id="selectGmtSignList" resultType="com.vecs.domain.GmtSealInfoDTO">
+
+	/* 서명정보 GicomsMapper.selectGmtSignList */
+		SELECT CASE WHEN PRT_AG_CD = '020' THEN '13'
+					WHEN PRT_AG_CD = '030' THEN '14'
+					WHEN PRT_AG_CD = '620' THEN '15'
+					WHEN PRT_AG_CD = '810' THEN '16'
+					WHEN PRT_AG_CD = '820' THEN '17'
+					WHEN PRT_AG_CD = '200' THEN '18'
+					WHEN PRT_AG_CD = '500' THEN '19'
+					WHEN PRT_AG_CD = '610' THEN '20'
+					WHEN PRT_AG_CD = '700' THEN '21'
+					WHEN PRT_AG_CD = '031' THEN '23'
+					WHEN PRT_AG_CD = '300' THEN '24'
+		       END sealId
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN 'ABS'
+					WHEN PRT_AG_CD = '030' THEN 'AIC'
+					WHEN PRT_AG_CD = '620' THEN 'AYS'
+					WHEN PRT_AG_CD = '810' THEN 'AMS'
+					WHEN PRT_AG_CD = '820' THEN 'AUS'
+					WHEN PRT_AG_CD = '200' THEN 'ADH'
+					WHEN PRT_AG_CD = '500' THEN 'AKS'
+					WHEN PRT_AG_CD = '610' THEN 'AMP'
+					WHEN PRT_AG_CD = '700' THEN 'APH'
+					WHEN PRT_AG_CD = '031' THEN 'APT'
+					WHEN PRT_AG_CD = '300' THEN 'ADS'
+		       END orgCode
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN '부산지방해양수산청(2018-05-28)'
+					WHEN PRT_AG_CD = '030' THEN '인천지방해양수산청(2018-05-28)'
+					WHEN PRT_AG_CD = '620' THEN '여수지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '810' THEN '마산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '820' THEN '울산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '200' THEN '동해지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '500' THEN '군산지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '610' THEN '목포지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '700' THEN '포항지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '031' THEN '평택지방해양수산청(2018-10-23)'
+					WHEN PRT_AG_CD = '300' THEN '대산지방해양수산청(2018-10-23)'
+		       END sealName
+		      ,TO_CHAR(SYSDATE,'YYYYMMDD') useStartDt
+		      ,'' useEndDt
+		      ,SGNT_IMG_FILE_CN sealImage
+		      ,CASE
+
+					WHEN PRT_AG_CD = '020' THEN '1527510174640_BUSAN.png'
+					WHEN PRT_AG_CD = '030' THEN '1540278823286_INCHEON.png'
+					WHEN PRT_AG_CD = '620' THEN '1540279035163_YEOSU.png'
+					WHEN PRT_AG_CD = '810' THEN '1540279048964_MASAN.png'
+					WHEN PRT_AG_CD = '820' THEN '1540279056117_ULSAN.png'
+					WHEN PRT_AG_CD = '200' THEN '1540279067213_DONGHAE.png'
+					WHEN PRT_AG_CD = '500' THEN '1540279075162_KUNSAN.png'
+					WHEN PRT_AG_CD = '610' THEN '1540279082395_MOKPO.png'
+					WHEN PRT_AG_CD = '700' THEN '1540279090297_POHANG.png'
+					WHEN PRT_AG_CD = '031' THEN '1540279119286_DAESAN.png'
+					WHEN PRT_AG_CD = '300' THEN '1527510174640_BUSAN.png'
+		       END imageFileNm
+		      ,'system' insertUser
+		      ,'system' updateUser
+		      ,'Y' useYn
+		      ,'SIGN' osclSignCode
+		      ,CASE
+					WHEN PRT_AG_CD = '020' THEN '/sign/BS_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '030' THEN '/sign/IC_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '620' THEN '/sign/YS_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '810' THEN '/sign/MS_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '820' THEN '/sign/US_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '200' THEN '/sign/DH_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '500' THEN '/sign/KS_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '610' THEN '/sign/MP_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '700' THEN '/sign/PH_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '031' THEN '/sign/PT_SIGN_IMAGE.png'
+					WHEN PRT_AG_CD = '300' THEN '/sign/DS_SIGN_IMAGE.png'
+		       END filePath
+		      ,'SIGN' sealGubun
+		  FROM PORT_MIS.MBBS_ORG
+		 WHERE PRT_AG_CD IN ('020','030','620','810','820','200','500','610','700','031','300')
+		   AND IF_STATUS = 'N'
+
+
+	</select>
+
+	<update id="updateGmtSealSignIdling" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 서명정보 GicomsMapper.updateGmtSealSignIdling */
+		UPDATE PORT_MIS.MBBS_ORG
+		   SET IF_STATUS = 'I'
+		 WHERE IF_STATUS = 'N'
+		   AND PRT_AG_CD IN ('020','030','620','810','820','200','500','610','700','031','300')
+	</update>
+
+	<update id="updateSealSignIfFinish" parameterType="com.vecs.domain.GmtSealInfoDTO">
+	/* 서명정보 GicomsMapper.updateSealSignIfFinish */
+		UPDATE PORT_MIS.MBBS_ORG
+		   SET IF_STATUS = 'Y'
+		 WHERE IF_STATUS = 'I'
+		   AND PRT_AG_CD IN ('020','030','620','810','820','200','500','610','700','031','300')
+	</update>
+
+
+
+</mapper>

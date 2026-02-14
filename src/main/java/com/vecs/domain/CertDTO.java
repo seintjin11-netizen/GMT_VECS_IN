@@ -1,0 +1,114 @@
+package com.vecs.domain;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
+public class CertDTO {
+
+	private String certCode;
+	private String formatId;
+	private String certDt;
+	private String ifStatus;
+	private String comId;
+	private String comKrname;
+	private String certInstype;
+	private String addrKr;
+	private String comShip;
+	private String certInspector;
+	private String certNo;
+	private String certInsdate;
+	private String certIssuedate;
+	private String certSdate;
+	private String certEdate;
+	private String certInsportNm;
+	private String certInsport;
+	private String imoNo;
+	private String shipNo;
+	private String shipKrname;
+	private String shipPort;
+	private String shipType;
+	private String gton;
+	private String bShipNm;
+	private String bShipNo;
+	private String bGton;
+	private String bShipYn;
+	private String shipEnname;
+	private String shipPortNm;
+	private String shipTypeNm;
+	private String shipWeight;
+	private String comEnname;
+	private String addrEn;
+	private String comImoNo;
+	private String certInsportNm2;
+	private String certInsportNm3;
+	private String certIssuport;
+	private String certIssuportNm;
+	private String certIssuportNm2;
+	private String certIssuportNm3;
+	private String certInspectorNm;
+	private String certInssuOffice;
+	private String certInssuOfficeNm;
+	private String certInssuOfficeNm2;
+	private String certInssuOfficeNm3;
+	private String certReissue;
+	private String trackNo;
+	private String idntfcInno;
+	private String edycKnd;
+	private String issuSysCode;
+	private String orgCode;
+	private String useYn;
+	private String dpPhone;
+	private String dpEmail;
+	private String dpName;
+	private String applcntInnb;
+	private String chargeSeq;
+
+	private int csrId;
+	private String csrNo;
+	private String csrIssueOffice;
+	private String csrIssueDate;
+	private String csrIssuePlace;
+	private String csrMan;
+	private String csrAuthor;
+	private String csrDate;
+	private String csrState;
+	private String csrRegDate;
+	private String csrOwner;
+	private String csrOwnerImo;
+	private String csrOwnerAddr;
+	private String csrBareCom;
+	private String csrBareComAddr;
+	private String csrClass;
+	private String csrDoc;
+	private String csrDocNm;
+	private String docInputChange;
+	private String csrDocCustom;
+	private String csrDoc2;
+	private String csrDoc2Nm;
+	private String doc2InputChange;
+	private String csrDoc2Custom;
+	private String csrSmc;
+	private String csrSmcNm;
+	private String smcInputChange;
+	private String csrSmcCustom;
+	private String csrSmc2;
+	private String csrSmc2Nm;
+	private String smc2InputChange;
+	private String csrSmc2Custom;
+	private String csrIssc;
+	private String csrIsscNm;
+	private String isscInputChange;
+	private String csrIsscCustom;
+	private String csrIssc2;
+	private String csrIssc2Nm;
+	private String issc2InputChange;
+	private String csrIssc2Custom;
+	private String exDate;
+	private String csrEtc;
+	private String csrReissue;
+	private String csrReissueEtc;
+
+
+}
